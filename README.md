@@ -97,50 +97,6 @@ Append `#debug` to the URL (for example, `http://localhost:1234/#debug`) to enab
 
 ---
 
-## Project Structure
-
-```text
-pss_portfolio/
-├── index.html                  # Boot loader, HUD, and scrollable portfolio sections
-├── vite.config.ts              # Vite config (port 1234, TypeScript checker plugin)
-├── tsconfig.json               # TypeScript compiler configuration
-├── package.json                # Dependencies and npm scripts
-├── public/
-│   ├── _redirects              # Netlify redirect rules
-│   ├── manifest.json           # PWA manifest
-│   ├── fonts/                  # Bitmap/Three.js JSON fonts for the 3D terminal
-│   ├── icon/                   # Favicons, touch icons, and OG images
-│   ├── images/                 # Portfolio & terminal title graphics
-│   └── textures/               # Environment cubemap & texture assets
-└── src/
-    ├── main.ts                 # Scroll telemetry, reveal observers, decode & counter animations
-    ├── main.css                # Mainframe theme styles & responsive layout
-    ├── nav.css                 # Navigation drawer & HUD controls
-    ├── binaryBg.ts             # Canvas 2D streaming binary/hex background
-    ├── DeltaTime.ts            # Frame delta-time utility
-    ├── file-system/            # Source Markdown files mounted into the virtual FS
-    │   └── home/user/
-    │       ├── about/
-    │       ├── contact/
-    │       ├── education/
-    │       ├── experience/
-    │       ├── skills/
-    │       └── title/
-    ├── terminal/               # PSSH shell, virtual FS, and built-in commands
-    │   ├── index.ts            # Keyboard input handling & terminal bridge
-    │   ├── bash.ts             # Command parser & prompt renderer
-    │   ├── fileSystemBash.ts   # In-memory virtual filesystem loader
-    │   └── applications/       # Shell commands (ls, cd, show, pwd, mkdir, touch, etc.)
-    └── webgl/                  # Three.js scene, procedural rig, and CRT pipeline
-        ├── index.ts            # WebGL renderer, lighting, raycasting, scroll camera
-        ├── loader.ts           # Asset loader & boot progress hooks
-        ├── supercomputer.ts    # Procedural 3D supercomputer mainframe geometry & animations
-        ├── screen/             # Render-to-texture engine, phosphor lag, 3D text layout
-        └── shaders/            # GLSL vertex, CRT noise/scanline, and phosphor lag shaders
-```
-
----
-
 ## Customizing Portfolio Content
 
 - **Terminal Content**: Edit or add `.md` files inside `src/file-system/home/user/`. Vite automatically bundles them into the virtual filesystem at `/home/user/` (`~`).
@@ -166,7 +122,6 @@ Running `npm run build` outputs a static production bundle to `dist/` that can b
 
 ---
 
-## Credits & License
+## License
 
-- Originally inspired by and adapted from [Ed Hinrichsen's retro-computer-website](https://github.com/edhinrichsen/retro-computer-website), redesigned and extended with a procedural 3D supercomputer mainframe rig, CRT power-collapse shaders, animated binary backdrop, and a custom mainframe portfolio UI.
-- Licensed under the **MIT License** — see [LICENSE.MD](./LICENSE.MD) for details.
+Licensed under the **MIT License** — see [LICENSE.MD](./LICENSE.MD) for details.
