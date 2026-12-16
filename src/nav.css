@@ -1,0 +1,212 @@
+nav {
+  position: fixed;
+  top: 0px;
+  left: 0px;
+  width: 0px;
+  z-index: 8;
+}
+
+.menu-btn {
+  position: fixed;
+  padding: 18px 20px;
+  top: 3px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: all 0.5s ease;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-socials {
+  display: flex;
+  gap: 8px;
+}
+
+nav .btn {
+  opacity: 0;
+  pointer-events: none;
+  padding: 8px 14px;
+  fill: var(--phosphor);
+  background: rgba(5, 12, 9, 0.86);
+  backdrop-filter: blur(8px);
+}
+
+nav .btn:hover {
+  fill: #030a06;
+}
+
+.nav-left > .btn:first-child {
+  padding: 8px 18px;
+}
+
+nav svg {
+  transition: all 0.2s ease;
+}
+
+/* Live Supercomputer Scroll Telemetry HUD */
+#hud-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--phosphor);
+  background: rgba(5, 12, 9, 0.85);
+  border: 1px solid var(--border);
+  box-shadow: 0 0 12px rgba(51, 255, 102, 0.18);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+
+.hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--phosphor);
+  box-shadow: 0 0 8px var(--phosphor);
+}
+
+.hud-sep {
+  color: var(--text-muted);
+}
+
+#hud-percent {
+  color: var(--cyan);
+  min-width: 34px;
+  text-align: right;
+}
+
+html[data-scroll="true"] nav .btn {
+  opacity: 1;
+  pointer-events: all;
+}
+
+html[data-scroll="true"] #hud-telemetry {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.active .btn {
+  background-color: var(--phosphor);
+  color: #030a06;
+  fill: #030a06;
+  border-color: var(--phosphor);
+  box-shadow: var(--glow);
+  opacity: 1 !important;
+  pointer-events: all !important;
+}
+
+.active .btn:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+
+.menu-body {
+  background-color: rgba(4, 10, 7, 0.96);
+  backdrop-filter: blur(12px);
+  color: var(--phosphor);
+  font-size: clamp(1.3rem, 4vw, 2.2rem);
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-decoration: none !important;
+  position: fixed;
+  top: 0px;
+  bottom: 0px;
+  left: -100px;
+  right: 100vw;
+  z-index: 1;
+  transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex;
+  gap: 18px;
+  flex-direction: column;
+  padding-top: 90px;
+  padding-left: 28px;
+  overflow: hidden;
+  box-sizing: border-box;
+  opacity: 0;
+  border-right: 1px solid var(--border-strong);
+}
+
+.menu-header {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+
+.menu-body a {
+  text-decoration: none !important;
+  color: var(--phosphor-soft);
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease,
+    text-shadow 0.2s ease;
+}
+
+.menu-body a:hover {
+  color: var(--phosphor);
+  transform: translateX(10px);
+  text-shadow: var(--glow);
+}
+
+.active .menu-body {
+  left: 0px;
+  right: 0px;
+  opacity: 1;
+}
+
+#tip-scroll {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  box-shadow: var(--glow);
+  background-color: rgba(5, 12, 9, 0.9);
+  color: var(--phosphor);
+  transition: opacity 0.35s ease;
+  padding: 7px 20px;
+  border: 1px solid var(--phosphor);
+  pointer-events: none;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+html[data-scroll="true"] #tip-scroll {
+  opacity: 0;
+}
+
+.active #tip-scroll {
+  opacity: 0 !important;
+}
+
+@media (min-width: 540px) {
+  .menu-body {
+    padding-left: 60px;
+  }
+}
+
+@media (max-width: 540px) {
+  #hud-telemetry {
+    display: none;
+  }
+}

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" class="is-loading">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pushpender Singh Shekhavat – Supercomputer Terminal Portfolio</title>
+    <meta
+      name="description"
+      content="Pushpender Singh Shekhavat is a Senior Backend-Focused Full Stack Engineer with 7+ years of experience building high-scale fintech systems, scalable APIs, and distributed architectures."
+    />
+
+    <link rel="icon" type="image/png" href="/icon/32x32.png" />
+
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0,viewport-fit=cover"
+    />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icon/180x180.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-title"
+      content="Pushpender Singh Shekhavat – Portfolio"
+    />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="theme-color" content="#050a08" />
+
+    <meta
+      property="og:title"
+      content="Pushpender Singh Shekhavat – Senior Full Stack Engineer"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:description"
+      content="Backend-focused Full Stack Engineer with 7+ years of experience building high-scale fintech systems, scalable APIs, and optimized cloud architectures."
+    />
+
+    <!-- Supercomputer Terminal Typography: Orbitron + Share Tech Mono + IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@600;700;800&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="manifest" href="/manifest.json" />
+    <!-- Critical inline boot styles so loader paints on frame 0 with zero FOUC -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #050a08;
+        color: #d1fae0;
+      }
+      html.is-loading,
+      html.is-loading body {
+        overflow: hidden;
+      }
+      html.is-loading body > :not(#loading) {
+        visibility: hidden;
+        opacity: 0;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background-color: #030705;
+        color: #33ff66;
+        padding: 10vw;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 18px;
+        font-family: "Share Tech Mono", ui-monospace, Menlo, monospace;
+        box-sizing: border-box;
+        transition: opacity 0.35s ease;
+      }
+      #loading .boot-kicker {
+        color: #00e5ff;
+        font-size: 0.9rem;
+        letter-spacing: 0.15em;
+      }
+      #loading h2 {
+        margin: 0;
+        padding: 0;
+        text-align: left;
+        color: #33ff66;
+        font-family: "Orbitron", "Share Tech Mono", monospace;
+        font-size: clamp(1.3rem, 3vw, 2rem);
+        letter-spacing: 0.12em;
+        text-shadow: 0 0 14px rgba(51, 255, 102, 0.35);
+      }
+      #loading-bar {
+        position: relative;
+        width: 100%;
+        height: 44px;
+        border: 1px solid #33ff66;
+        background: rgba(51, 255, 102, 0.05);
+        box-shadow:
+          0 0 14px rgba(51, 255, 102, 0.35),
+          inset 0 0 12px rgba(51, 255, 102, 0.18);
+      }
+      #loading-bar-progress {
+        position: absolute;
+        inset: 4px;
+        background: repeating-linear-gradient(
+          90deg,
+          #33ff66 0px,
+          #33ff66 14px,
+          rgba(5, 10, 8, 0.35) 14px,
+          rgba(5, 10, 8, 0.35) 18px
+        );
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.2s ease-out;
+      }
+      #loading-items {
+        height: 48px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #96f2b4;
+        font-size: 0.92rem;
+        letter-spacing: 0.06em;
+      }
+    </style>
+    <noscript>
+      <style>
+        html.is-loading,
+        html.is-loading body {
+          overflow: auto;
+        }
+        html.is-loading #loading {
+          display: none !important;
+        }
+        html.is-loading body > :not(#loading) {
+          visibility: visible !important;
+          opacity: 1 !important;
+        }
+      </style>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+
+  <body>
+    <div id="loading">
+      <div class="boot-kicker">// PS-LINUX SUPERCOMPUTER MAINFRAME v2.0</div>
+      <h2>INITIALIZING CORE...</h2>
+      <div id="loading-bar">
+        <div id="loading-bar-progress"></div>
+      </div>
+      <div id="loading-items">RUNNING POST DIAGNOSTICS...</div>
+    </div>
+
+    <div id="home"></div>
+
+    <!-- Animated Binary / Machine Language Hero Background -->
+    <canvas id="binary-bg" aria-hidden="true"></canvas>
+
+    <!-- Top Scroll Telemetry Progress Bar -->
+    <div id="scroll-progress-track" aria-hidden="true">
+      <div id="scroll-progress-bar"></div>
+    </div>
+
+    <canvas class="webgl"></canvas>
+
+    <!-- CRT Monitor Power Switch HUD -->
+    <button
+      id="crt-power-btn"
+      type="button"
+      data-power="on"
+      aria-pressed="true"
+      aria-label="Toggle CRT monitor power"
+    >
+      <span class="pwr-led" aria-hidden="true"></span>
+      <span id="crt-power-label">CRT PWR: ON</span>
+    </button>
+
+    <div id="hero-backup">
+      <h3>// SYSTEM_USER :: ONLINE</h3>
+      <h1>PUSHPENDER</h1>
+      <ul>
+        <li>Senior Full Stack Engineer</li>
+        <li>Fintech Systems &amp; Scalable APIs</li>
+      </ul>
+    </div>
+
+    <nav>
+      <div class="menu-btn">
+        <div class="nav-left">
+          <button class="btn" onclick="toggleMenu()" aria-label="Toggle menu">
+            <svg width="16" height="16" aria-hidden="true">
+              <rect class="st0" width="16" height="3.2" />
+              <rect y="6.4" class="st0" width="16" height="3.2" />
+              <rect y="12.8" class="st0" width="16" height="3.2" />
+            </svg>
+          </button>
+          <div class="nav-socials">
+            <a
+              class="btn"
+              href="https://www.linkedin.com/in/pushpendershekhavat/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+            >
+              <svg width="16" height="16" aria-hidden="true">
+                <path
+                  d="M0.1,2c0-1,0.8-1.8,1.9-1.8c1,0,1.8,0.9,1.8,1.8c0,1-0.8,1.9-1.8,1.9C0.9,3.9,0.1,3.1,0.1,2z M0.1,5h3.7v9.8
+                  H0.1V5z"
+                />
+                <path
+                  d="M15.9,8.5v6.2h-3.5V9.4c0-0.9-0.6-1.6-1.5-1.6c-0.8,0-1.4,0.6-1.4,1.5v5.5H5.8V5h3.7v1
+                  c0.6-0.7,1.6-1.2,2.8-1.2C14.4,4.7,15.9,6.3,15.9,8.5z"
+                />
+              </svg>
+            </a>
+            <a
+              class="btn"
+              href="mailto:pshekhavat95@gmail.com"
+              aria-label="Email"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 3h14v10H1V3zm1.5 1.5v.4L8 8.7l5.5-3.8v-.4h-11zm11 2.2L8 10.5 2.5 6.7v4.8h11V6.7z"
+                />
+              </svg>
+            </a>
+            <a
+              class="btn"
+              href="https://github.com/pushpendraSS"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+            >
+              <svg width="16" height="16" aria-hidden="true">
+                <path
+                  d="M10.6,12.9c0-1-0.3-1.6-0.7-2c2.4-0.3,4.9-1.1,4.9-5.2c0-1.1-0.4-2.1-1.1-2.9c0.1-0.3,0.5-1.3-0.1-2.8
+                  c0,0-0.9-0.3-3,1.1c-1.7-0.5-3.6-0.5-5.4,0c-2-1.4-3-1.1-3-1.1C1.6,1.4,2,2.5,2.1,2.8C1.4,3.5,1,4.6,1,5.6c0,4.1,2.5,5,4.9,5.3
+                  c-0.4,0.4-0.6,0.9-0.7,1.4c-0.6,0.3-2.2,0.7-3.1-0.9c0,0-0.6-1-1.6-1.1c0,0-1.1,0-0.1,0.7c0,0,0.7,0.3,1.1,1.6c0,0,0.6,2.1,3.6,1.5
+                  c0,0.9,0,1.8,0,1.8h5.3C10.6,15.9,10.6,14.4,10.6,12.9z"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div id="hud-telemetry" aria-hidden="true">
+          <span class="hud-dot"></span>
+          <span id="hud-section">TERMINAL</span>
+          <span class="hud-sep">//</span>
+          <span id="hud-percent">00%</span>
+        </div>
+      </div>
+
+      <div class="menu-body" onclick="closeMenu()">
+        <div class="menu-header">// PS-LINUX MAINFRAME NAVIGATION</div>
+        <a href="#home" onclick="closeMenu()">00. TERMINAL</a>
+        <a href="#aboutMe" onclick="closeMenu()">01. PROFILE</a>
+        <a href="#experience" onclick="closeMenu()">02. EXPERIENCE</a>
+        <a href="#skills" onclick="closeMenu()">03. TECH_MATRIX</a>
+        <a href="#education" onclick="closeMenu()">04. EDUCATION</a>
+        <a href="#contact" onclick="closeMenu()">05. COMMS_LINK</a>
+      </div>
+
+      <div id="tip-scroll">SCROLL TO ENTER MAINFRAME &#8595;</div>
+    </nav>
+
+    <main>
+      <section data-section="PROFILE">
+        <div class="sys-tag reveal">
+          <span class="pulse-dot"></span> SYS.01 // OPERATOR_PROFILE
+        </div>
+        <h1 id="aboutMe" class="reveal decode-heading" data-text="PUSHPENDER">
+          PUSHPENDER
+        </h1>
+        <p class="subtitle reveal">
+          SENIOR BACKEND-FOCUSED FULL STACK ENGINEER &middot; FINTECH SYSTEMS
+          &middot; SCALABLE APIS
+        </p>
+
+        <div class="terminal-panel reveal">
+          <div class="panel-chrome">
+            <span>&gt;_ cat ~/about/about.md</span>
+            <span class="panel-status">STATUS: ACTIVE</span>
+          </div>
+          <p>
+            My name is <b>Pushpender Singh Shekhavat</b>, a backend-focused Full
+            Stack Engineer based in Bangalore, India with <b>7+ years</b> of
+            experience building high-scale fintech systems. I specialize in
+            designing scalable APIs, optimising databases, and improving system
+            performance under heavy production loads.
+          </p>
+          <p>
+            Over my career, I have architected and scaled platforms handling
+            <b>100k+ daily API requests</b> and serving <b>4Cr+ users</b>,
+            integrated major banking systems for lending and payouts, executed
+            cloud migrations from AWS to GCP, and cut infrastructure costs by
+            <b>30–40%</b> while mentoring engineering teams.
+          </p>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card reveal-scale" style="--stagger: 0">
+            <div class="metric-value" data-count-target="7" data-suffix="+ YRS">
+              7+ YRS
+            </div>
+            <div class="metric-label">Full Stack &amp; Backend</div>
+          </div>
+          <div class="metric-card reveal-scale" style="--stagger: 1">
+            <div class="metric-value" data-count-target="100" data-suffix="k+">
+              100k+
+            </div>
+            <div class="metric-label">Daily API Requests</div>
+          </div>
+          <div class="metric-card reveal-scale" style="--stagger: 2">
+            <div class="metric-value" data-count-target="4" data-suffix="Cr+">
+              4Cr+
+            </div>
+            <div class="metric-label">Users Supported</div>
+          </div>
+          <div class="metric-card reveal-scale" style="--stagger: 3">
+            <div
+              class="metric-value"
+              data-count-target="40"
+              data-prefix="30–"
+              data-suffix="%"
+            >
+              30–40%
+            </div>
+            <div class="metric-label">Infra Cost Saved</div>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="EXPERIENCE">
+        <div class="sys-tag reveal">
+          <span class="pulse-dot"></span> SYS.02 // CAREER_EXECUTION_LOG
+        </div>
+        <h1 id="experience" class="reveal decode-heading" data-text="EXPERIENCE">
+          EXPERIENCE
+        </h1>
+
+        <div class="timeline">
+          <article class="role terminal-panel reveal-left">
+            <div class="timeline-node" aria-hidden="true"></div>
+            <div class="panel-chrome">
+              <span>PROC.01 // BUDDY_LOAN</span>
+              <span class="panel-status">FEB 2025 – PRESENT</span>
+            </div>
+            <h2>Associate Technical Manager</h2>
+            <h3>Buddy Loan &middot; Bangalore, India</h3>
+            <ul class="skills">
+              <li>PHP (Slim)</li>
+              <li>Node.js</li>
+              <li>MySQL</li>
+              <li>Redis</li>
+              <li>AWS &rarr; GCP</li>
+              <li>Architecture</li>
+              <li>Mentorship</li>
+            </ul>
+            <ul class="highlights">
+              <li>
+                Leading architecture revamp for systems handling
+                <b>100k+ daily API requests</b> and a <b>4Cr+ user base</b>.
+              </li>
+              <li>
+                Improved API latency by <b>~40–50%</b> through caching, DB
+                optimisation, and code refactoring.
+              </li>
+              <li>
+                Reduced infrastructure cost by <b>~30–40%</b> via schema
+                optimisation, log cleanup, data partitioning, and purging.
+              </li>
+              <li>
+                Migrated legacy Core PHP system to the <b>Slim framework</b>,
+                improving maintainability and performance.
+              </li>
+              <li>
+                Executed <b>AWS &rarr; GCP</b> infrastructure migration aligning
+                with business strategy.
+              </li>
+              <li>
+                Worked on bureau report systems including offline report
+                generation.
+              </li>
+              <li>
+                Contributed as both individual contributor and mentor for a team
+                of 2–3 engineers.
+              </li>
+            </ul>
+          </article>
+
+          <article class="role terminal-panel reveal-left">
+            <div class="timeline-node" aria-hidden="true"></div>
+            <div class="panel-chrome">
+              <span>PROC.02 // BANKSATHI</span>
+              <span class="panel-status">NOV 2022 – JAN 2025</span>
+            </div>
+            <h2>Sr. Software Developer</h2>
+            <h3>BankSathi &middot; Bangalore, India</h3>
+            <ul class="skills">
+              <li>Node.js</li>
+              <li>Express.js</li>
+              <li>React.js</li>
+              <li>Next.js</li>
+              <li>Redis</li>
+              <li>MySQL</li>
+              <li>Fintech APIs</li>
+              <li>Banking Integrations</li>
+            </ul>
+            <ul class="highlights">
+              <li>
+                Built fintech APIs handling <b>100k+ daily requests</b> and
+                supporting <b>20–30L users</b>.
+              </li>
+              <li>
+                Integrated multiple banking systems (<b>Axis, SBI, Kotak, SCB</b
+                >) for lending and payments.
+              </li>
+              <li>
+                Designed secure APIs for credit checks, OTP authentication, and
+                payouts.
+              </li>
+              <li>
+                Improved performance using <b>Redis caching</b> and query
+                optimization.
+              </li>
+              <li>
+                Increased user engagement by <b>40%</b> via event-driven
+                notification systems.
+              </li>
+              <li>
+                Contributed to <b>React / Next.js</b> frontend improving
+                conversion flows.
+              </li>
+            </ul>
+          </article>
+
+          <article class="role terminal-panel reveal-left">
+            <div class="timeline-node" aria-hidden="true"></div>
+            <div class="panel-chrome">
+              <span>PROC.03 // BYJUS</span>
+              <span class="panel-status">DEC 2021 – NOV 2022</span>
+            </div>
+            <h2>Software Engineer</h2>
+            <h3>BYJU’S &middot; Bangalore, India</h3>
+            <ul class="skills">
+              <li>Laravel</li>
+              <li>React.js</li>
+              <li>PHP</li>
+              <li>JavaScript</li>
+              <li>Location Services</li>
+              <li>Scalable APIs</li>
+            </ul>
+            <ul class="highlights">
+              <li>
+                Developed scalable backend APIs for high-traffic production
+                systems.
+              </li>
+              <li>
+                Migrated legacy systems to <b>Laravel + React</b> improving
+                scalability.
+              </li>
+              <li>
+                Built production modules including location-based services.
+              </li>
+              <li>
+                Built and deployed an info and registration module with centre
+                locator for <b>Byju’s Tuition Centre (Byju’s BTC)</b>.
+              </li>
+            </ul>
+          </article>
+
+          <article class="role terminal-panel reveal-left">
+            <div class="timeline-node" aria-hidden="true"></div>
+            <div class="panel-chrome">
+              <span>PROC.04 // SILICONINDIA</span>
+              <span class="panel-status">JUN 2019 – NOV 2021</span>
+            </div>
+            <h2>Software Developer</h2>
+            <h3>Siliconindia &middot; Bangalore, India</h3>
+            <ul class="skills">
+              <li>PHP</li>
+              <li>CodeIgniter</li>
+              <li>WordPress</li>
+              <li>JavaScript</li>
+              <li>MySQL</li>
+              <li>CMS</li>
+              <li>Performance</li>
+            </ul>
+            <ul class="highlights">
+              <li>
+                Delivered <b>10+ end-to-end projects</b> and
+                <b>36+ deployments</b>.
+              </li>
+              <li>
+                Improved performance by <b>~90%</b> via frontend and backend
+                optimization.
+              </li>
+              <li>Built CMS systems and monitoring tools.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section data-section="SKILLS">
+        <div class="sys-tag reveal">
+          <span class="pulse-dot"></span> SYS.03 // TECHNOLOGY_MATRIX
+        </div>
+        <h1 id="skills" class="reveal decode-heading" data-text="SKILLS">
+          SKILLS
+        </h1>
+
+        <div class="skills-matrix">
+          <div class="skill-group terminal-panel reveal-scale" style="--stagger: 0">
+            <div class="panel-chrome">
+              <span>MOD.01</span>
+              <span class="panel-status">LANGUAGES</span>
+            </div>
+            <h3>Programming Languages</h3>
+            <ul class="skills cascade-skills">
+              <li>Node.js</li>
+              <li>JavaScript</li>
+              <li>TypeScript</li>
+              <li>PHP</li>
+              <li>Java</li>
+              <li>HTML5</li>
+              <li>CSS3</li>
+            </ul>
+          </div>
+
+          <div class="skill-group terminal-panel reveal-scale" style="--stagger: 1">
+            <div class="panel-chrome">
+              <span>MOD.02</span>
+              <span class="panel-status">SERVER</span>
+            </div>
+            <h3>Backend</h3>
+            <ul class="skills cascade-skills">
+              <li>Express.js</li>
+              <li>Laravel</li>
+              <li>CodeIgniter</li>
+              <li>Slim</li>
+              <li>WordPress</li>
+              <li>Spring Boot</li>
+            </ul>
+          </div>
+
+          <div class="skill-group terminal-panel reveal-scale" style="--stagger: 2">
+            <div class="panel-chrome">
+              <span>MOD.03</span>
+              <span class="panel-status">INTERFACE</span>
+            </div>
+            <h3>Frontend</h3>
+            <ul class="skills cascade-skills">
+              <li>React.js</li>
+              <li>Next.js</li>
+              <li>jQuery</li>
+              <li>Tailwind</li>
+            </ul>
+          </div>
+
+          <div class="skill-group terminal-panel reveal-scale" style="--stagger: 3">
+            <div class="panel-chrome">
+              <span>MOD.04</span>
+              <span class="panel-status">STORAGE</span>
+            </div>
+            <h3>Databases</h3>
+            <ul class="skills cascade-skills">
+              <li>MySQL</li>
+              <li>ClickHouse</li>
+              <li>Redis</li>
+              <li>MongoDB</li>
+              <li>PostgreSQL</li>
+            </ul>
+          </div>
+
+          <div class="skill-group terminal-panel reveal-scale" style="--stagger: 4">
+            <div class="panel-chrome">
+              <span>MOD.05</span>
+              <span class="panel-status">SYSTEMS</span>
+            </div>
+            <h3>Architecture</h3>
+            <ul class="skills cascade-skills">
+              <li>Scalable APIs</li>
+              <li>Microservices</li>
+              <li>Caching</li>
+              <li>Async Processing</li>
+            </ul>
+          </div>
+
+          <div class="skill-group terminal-panel reveal-scale" style="--stagger: 5">
+            <div class="panel-chrome">
+              <span>MOD.06</span>
+              <span class="panel-status">INFRA</span>
+            </div>
+            <h3>Tools &amp; Cloud</h3>
+            <ul class="skills cascade-skills">
+              <li>AWS</li>
+              <li>GCP</li>
+              <li>Docker</li>
+              <li>Jenkins</li>
+              <li>Git</li>
+              <li>Netlify</li>
+              <li>Cloudflare</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="EDUCATION">
+        <div class="sys-tag reveal">
+          <span class="pulse-dot"></span> SYS.04 // ACADEMIC_CREDENTIALS
+        </div>
+        <h1 id="education" class="reveal decode-heading" data-text="EDUCATION">
+          EDUCATION
+        </h1>
+
+        <div class="edu-list">
+          <div class="edu-card terminal-panel reveal-scale" style="--stagger: 0">
+            <div class="panel-chrome">
+              <span>DEG.01</span>
+              <span class="panel-status">2015 – 2018</span>
+            </div>
+            <h2>MCA</h2>
+            <h3>Master of Computer Applications</h3>
+            <p class="edu-school">
+              Acharya Institute of Technology, Bangalore
+            </p>
+          </div>
+
+          <div class="edu-card terminal-panel reveal-scale" style="--stagger: 1">
+            <div class="panel-chrome">
+              <span>DEG.02</span>
+              <span class="panel-status">2011 – 2014</span>
+            </div>
+            <h2>BCA</h2>
+            <h3>Bachelor of Computer Applications</h3>
+            <p class="edu-school">Rajasthan University, Jaipur</p>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="CONTACT">
+        <div class="sys-tag reveal">
+          <span class="pulse-dot"></span> SYS.05 // ESTABLISH_COMMS_LINK
+        </div>
+        <h1 id="contact" class="reveal decode-heading" data-text="CONTACT">
+          CONTACT
+        </h1>
+
+        <div class="terminal-panel contact-panel reveal">
+          <div class="panel-chrome">
+            <span>&gt;_ ssh pushpender@bangalore-node</span>
+            <span class="panel-status">CHANNEL: OPEN</span>
+          </div>
+          <p style="text-align: center">
+            Let’s connect to discuss scalable backend systems, fintech
+            architecture, or engineering leadership opportunities.
+          </p>
+
+          <div class="contact-actions">
+            <a class="btn" href="mailto:pshekhavat95@gmail.com">Email Me</a>
+            <a
+              class="btn"
+              href="https://www.linkedin.com/in/pushpendershekhavat/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >LinkedIn</a
+            >
+            <a
+              class="btn"
+              href="https://github.com/pushpendraSS"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub</a
+            >
+            <a class="btn" href="tel:+919632752617">Call</a>
+          </div>
+
+          <p class="contact-details">
+            <a href="mailto:pshekhavat95@gmail.com">pshekhavat95@gmail.com</a>
+            &nbsp;&middot;&nbsp;
+            <a href="tel:+919632752617">+91-9632752617</a>
+            &nbsp;&middot;&nbsp; Bangalore, India
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <input type="text" id="textarea" readonly />
+
+    <footer>
+      <div class="footer-status">
+        <span class="pulse-dot"></span> MAINFRAME UPTIME: NOMINAL &middot;
+        BANGALORE, INDIA
+      </div>
+      <div>
+        Interactive 3D Supercomputer Console &middot; Three.js + PS-Linux 1.0
+        LTS
+      </div>
+      <div>COPYRIGHT &copy; 2026 PUSHPENDER SINGH SHEKHAVAT.</div>
+    </footer>
+
+    <script>
+      function closeMenu() {
+        document.getElementsByTagName("nav")[0].classList.remove("active");
+      }
+
+      function toggleMenu() {
+        const nav = document.getElementsByTagName("nav")[0];
+        if (nav.classList.contains("active")) {
+          nav.classList.remove("active");
+        } else {
+          nav.classList.add("active");
+        }
+      }
+    </script>
+    <script
+      fetchpriority="high"
+      src="https://cdn-ts.netlify.app/webgl-helper@3.0.11/webgl-helper.min.js"
+    ></script>
+  </body>
+</html>
