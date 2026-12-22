@@ -3,6 +3,11 @@
   "name": "Pushpender Singh Shekhavat – Supercomputer Portfolio",
   "icons": [
     {
+      "src": "icon/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
       "src": "icon/32x32.png",
       "sizes": "32x32",
       "type": "image/png"

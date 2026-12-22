@@ -27,6 +27,110 @@ nav {
   gap: 10px;
 }
 
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Always-accessible Light / Dark White Terminal Mode Toggle */
+#theme-toggle-btn {
+  pointer-events: all;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--phosphor);
+  background: rgba(5, 12, 9, 0.86);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0 12px rgba(51, 255, 102, 0.18);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+#theme-toggle-btn:hover {
+  transform: translateY(-2px);
+  background: var(--phosphor);
+  color: #030a06;
+  border-color: var(--phosphor);
+  box-shadow: var(--glow);
+}
+
+#theme-toggle-btn:active {
+  transform: scale(0.96);
+}
+
+#theme-toggle-btn .theme-icon-moon {
+  display: none;
+}
+
+html[data-theme="light"] #theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--phosphor);
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 14px rgba(11, 122, 62, 0.14);
+}
+
+html[data-theme="light"] #theme-toggle-btn:hover {
+  background: var(--phosphor);
+  color: #ffffff;
+  border-color: var(--phosphor);
+}
+
+html[data-theme="light"] #theme-toggle-btn .theme-icon-sun {
+  display: none;
+}
+
+html[data-theme="light"] #theme-toggle-btn .theme-icon-moon {
+  display: inline-block;
+}
+
+html[data-theme="light"] nav .btn {
+  background: rgba(255, 255, 255, 0.92);
+  fill: var(--phosphor);
+}
+
+html[data-theme="light"] nav .btn:hover {
+  fill: #ffffff;
+}
+
+html[data-theme="light"] #hud-telemetry {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 12px rgba(11, 122, 62, 0.1);
+}
+
+html[data-theme="light"] .active .btn {
+  background-color: var(--phosphor);
+  color: #ffffff;
+  fill: #ffffff;
+}
+
+html[data-theme="light"] .active .btn:hover {
+  background-color: #095c2f;
+  border-color: #095c2f;
+}
+
+html[data-theme="light"] .menu-body {
+  background-color: rgba(246, 250, 247, 0.97);
+  color: var(--phosphor);
+}
+
+html[data-theme="light"] #tip-scroll {
+  background-color: rgba(255, 255, 255, 0.94);
+  color: var(--phosphor);
+  box-shadow: 0 4px 16px rgba(11, 122, 62, 0.14);
+}
+
 .nav-socials {
   display: flex;
   gap: 8px;

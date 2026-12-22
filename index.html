@@ -8,7 +8,10 @@
       content="Pushpender Singh Shekhavat is a Senior Backend-Focused Full Stack Engineer with 7+ years of experience building high-scale fintech systems, scalable APIs, and distributed architectures."
     />
 
-    <link rel="icon" type="image/png" href="/icon/32x32.png" />
+    <link rel="icon" href="/icon/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/icon/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon/32x32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/icon/64x64.png" />
 
     <meta
       name="viewport"
@@ -45,6 +48,21 @@
     />
 
     <link rel="manifest" href="/manifest.json" />
+    <!-- Apply saved light/dark theme before first paint to prevent FOUC -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("ps-theme");
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.dataset.theme = saved;
+            if (saved === "light") {
+              var meta = document.querySelector('meta[name="theme-color"]');
+              if (meta) meta.setAttribute("content", "#f2f5f3");
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
     <!-- Critical inline boot styles so loader paints on frame 0 with zero FOUC -->
     <style>
       html,
@@ -53,6 +71,11 @@
         padding: 0;
         background-color: #050a08;
         color: #d1fae0;
+      }
+      html[data-theme="light"],
+      html[data-theme="light"] body {
+        background-color: #f2f5f3;
+        color: #14221a;
       }
       html.is-loading,
       html.is-loading body {
@@ -77,10 +100,17 @@
         box-sizing: border-box;
         transition: opacity 0.35s ease;
       }
+      html[data-theme="light"] #loading {
+        background-color: #f6faf7;
+        color: #0b7a3e;
+      }
       #loading .boot-kicker {
         color: #00e5ff;
         font-size: 0.9rem;
         letter-spacing: 0.15em;
+      }
+      html[data-theme="light"] #loading .boot-kicker {
+        color: #007799;
       }
       #loading h2 {
         margin: 0;
@@ -92,6 +122,10 @@
         letter-spacing: 0.12em;
         text-shadow: 0 0 14px rgba(51, 255, 102, 0.35);
       }
+      html[data-theme="light"] #loading h2 {
+        color: #0b7a3e;
+        text-shadow: none;
+      }
       #loading-bar {
         position: relative;
         width: 100%;
@@ -101,6 +135,11 @@
         box-shadow:
           0 0 14px rgba(51, 255, 102, 0.35),
           inset 0 0 12px rgba(51, 255, 102, 0.18);
+      }
+      html[data-theme="light"] #loading-bar {
+        border-color: #0b7a3e;
+        background: rgba(11, 122, 62, 0.06);
+        box-shadow: inset 0 0 10px rgba(11, 122, 62, 0.1);
       }
       #loading-bar-progress {
         position: absolute;
@@ -116,6 +155,15 @@
         transform-origin: left;
         transition: transform 0.2s ease-out;
       }
+      html[data-theme="light"] #loading-bar-progress {
+        background: repeating-linear-gradient(
+          90deg,
+          #0b7a3e 0px,
+          #0b7a3e 14px,
+          rgba(246, 250, 247, 0.55) 14px,
+          rgba(246, 250, 247, 0.55) 18px
+        );
+      }
       #loading-items {
         height: 48px;
         overflow: hidden;
@@ -123,6 +171,9 @@
         color: #96f2b4;
         font-size: 0.92rem;
         letter-spacing: 0.06em;
+      }
+      html[data-theme="light"] #loading-items {
+        color: #2f5c43;
       }
     </style>
     <noscript>
@@ -165,17 +216,166 @@
 
     <canvas class="webgl"></canvas>
 
-    <!-- CRT Monitor Power Switch HUD -->
-    <button
-      id="crt-power-btn"
-      type="button"
-      data-power="on"
-      aria-pressed="true"
-      aria-label="Toggle CRT monitor power"
-    >
-      <span class="pwr-led" aria-hidden="true"></span>
-      <span id="crt-power-label">CRT PWR: ON</span>
-    </button>
+    <!-- CRT Terminal Output Scroll HUD (bottom-left, since ↑/↓ now recall command history) -->
+    <div id="crt-term-scroll-hud" role="group" aria-label="Scroll CRT terminal output">
+      <span class="term-scroll-tag">TERM</span>
+      <button
+        id="term-scroll-up"
+        type="button"
+        class="spk-step-btn"
+        aria-label="Scroll terminal output up"
+        title="Scroll Terminal Up (Shift+↑ or PageUp)"
+      >
+        ▲
+      </button>
+      <button
+        id="term-scroll-down"
+        type="button"
+        class="spk-step-btn"
+        aria-label="Scroll terminal output down"
+        title="Scroll Terminal Down (Shift+↓ or PageDown)"
+      >
+        ▼
+      </button>
+    </div>
+
+    <!-- CRT Hardware HUD: Stereo Speaker, Music + Bass/Treble EQ + Monitor Power Switch -->
+    <div id="crt-hardware-hud" role="group" aria-label="CRT audio and power controls">
+      <div id="crt-eq-drawer" data-open="false" aria-label="Music player and Bass Treble EQ">
+        <div class="eq-header">
+          <span class="eq-badge"><span class="eq-led"></span> PS-AUDIO DECK</span>
+          <div class="eq-header-actions">
+            <button id="eq-reset-btn" type="button" class="eq-mini-btn" title="Reset Bass & Treble to 0dB">FLAT</button>
+            <button id="eq-close-btn" type="button" class="eq-mini-btn" aria-label="Close EQ panel">×</button>
+          </div>
+        </div>
+        <div class="eq-track-row">
+          <button id="music-prev-btn" type="button" class="spk-step-btn" aria-label="Previous track" title="Previous Track">‹</button>
+          <button id="music-toggle-btn" type="button" class="eq-play-btn" aria-pressed="false" title="Play / Pause Synth Music">
+            <span id="music-play-icon">▶</span>
+            <span id="music-track-name">01 // NEON MAINFRAME</span>
+          </button>
+          <button id="music-next-btn" type="button" class="spk-step-btn" aria-label="Next track" title="Next Track">›</button>
+        </div>
+        <div class="eq-sliders">
+          <div class="eq-row">
+            <label for="eq-bass-slider" class="eq-label">BASS</label>
+            <button id="eq-bass-down" type="button" class="spk-step-btn" aria-label="Decrease bass">−</button>
+            <input id="eq-bass-slider" class="eq-range" type="range" min="-12" max="12" step="1" value="3" />
+            <button id="eq-bass-up" type="button" class="spk-step-btn" aria-label="Increase bass">+</button>
+            <span id="eq-bass-val" class="eq-val">+3dB</span>
+          </div>
+          <div class="eq-row">
+            <label for="eq-treble-slider" class="eq-label">TREBLE</label>
+            <button id="eq-treble-down" type="button" class="spk-step-btn" aria-label="Decrease treble">−</button>
+            <input id="eq-treble-slider" class="eq-range" type="range" min="-12" max="12" step="1" value="1" />
+            <button id="eq-treble-up" type="button" class="spk-step-btn" aria-label="Increase treble">+</button>
+            <span id="eq-treble-val" class="eq-val">+1dB</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="crt-speaker-hud" data-muted="false" data-playing="false">
+        <button
+          id="spk-music-btn"
+          type="button"
+          class="spk-music-btn"
+          aria-label="Play or pause built-in synth music"
+          aria-pressed="false"
+          title="Play / Pause Music"
+        >
+          <span id="spk-music-icon">▶</span>
+          <span>BGM</span>
+        </button>
+        <button
+          id="spk-eq-btn"
+          type="button"
+          class="spk-eq-btn"
+          aria-label="Open Bass and Treble EQ deck"
+          aria-expanded="false"
+          title="Bass & Treble EQ"
+        >
+          EQ
+        </button>
+        <button
+          id="spk-mute-btn"
+          type="button"
+          aria-label="Mute or unmute supercomputer speakers"
+          aria-pressed="false"
+          title="Mute / Unmute"
+        >
+          <svg
+            class="spk-icon spk-icon-on"
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg
+            class="spk-icon spk-icon-off"
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+        <button
+          id="spk-vol-down"
+          type="button"
+          class="spk-step-btn"
+          aria-label="Decrease speaker volume"
+          title="Volume Down"
+        >
+          −
+        </button>
+        <div id="spk-vol-bars" aria-label="Speaker volume level">
+          <button type="button" class="spk-bar" data-level="20" aria-label="Set volume to 20%"></button>
+          <button type="button" class="spk-bar" data-level="40" aria-label="Set volume to 40%"></button>
+          <button type="button" class="spk-bar" data-level="60" aria-label="Set volume to 60%"></button>
+          <button type="button" class="spk-bar" data-level="80" aria-label="Set volume to 80%"></button>
+          <button type="button" class="spk-bar" data-level="100" aria-label="Set volume to 100%"></button>
+        </div>
+        <button
+          id="spk-vol-up"
+          type="button"
+          class="spk-step-btn"
+          aria-label="Increase speaker volume"
+          title="Volume Up"
+        >
+          +
+        </button>
+        <span id="spk-vol-label">70%</span>
+      </div>
+
+      <button
+        id="crt-power-btn"
+        type="button"
+        data-power="on"
+        aria-pressed="true"
+        aria-label="Toggle CRT monitor power"
+      >
+        <span class="pwr-led" aria-hidden="true"></span>
+        <span id="crt-power-label">CRT PWR: ON</span>
+      </button>
+    </div>
 
     <div id="hero-backup">
       <h3>// SYSTEM_USER :: ONLINE</h3>
@@ -250,11 +450,53 @@
           </div>
         </div>
 
-        <div id="hud-telemetry" aria-hidden="true">
-          <span class="hud-dot"></span>
-          <span id="hud-section">TERMINAL</span>
-          <span class="hud-sep">//</span>
-          <span id="hud-percent">00%</span>
+        <div class="nav-right">
+          <div id="hud-telemetry" aria-hidden="true">
+            <span class="hud-dot"></span>
+            <span id="hud-section">TERMINAL</span>
+            <span class="hud-sep">//</span>
+            <span id="hud-percent">00%</span>
+          </div>
+
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            aria-label="Toggle light and dark terminal mode"
+            aria-pressed="false"
+          >
+            <svg
+              class="theme-icon theme-icon-sun"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              />
+            </svg>
+            <svg
+              class="theme-icon theme-icon-moon"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+            </svg>
+            <span id="theme-toggle-label">WHITE TERM</span>
+          </button>
         </div>
       </div>
 

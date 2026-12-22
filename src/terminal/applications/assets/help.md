@@ -11,9 +11,17 @@
 
 ## • Type *show* or *cat* on .md files
 
-## • Use ↑ and ↓ keys to scroll
+## • Type *youtube* or *yt <url>* to watch video
 
-### Tip: try "show -all" or "cd ~/experience"
+## • Type *games*, *snake*, *bricks*, *pong*, *invaders*
+
+## • Type *music*, *bass*, *treble*, *eq*, *vol* for audio
+
+## • Type *clear* (or Ctrl+L) to wipe terminal
+
+## • ↑ / ↓ recall cached commands · Shift+↑ / ↓ scrolls
+
+### Tip: use PageUp/Down, Shift+Scroll, or TERM ▲/▼ buttons
 
 
 ## All commands

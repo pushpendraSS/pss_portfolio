@@ -4,9 +4,15 @@ import * as THREE from "three";
 import { Assists } from "../loader";
 import { Change } from "../../terminal";
 import { mergeBufferGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { getTheme, ThemeMode } from "../../theme";
 
-const textColor = "#24b85c";
-const highlightBgColor = "#1a8a46";
+const DARK_TEXT_COLOR = "#24b85c";
+const DARK_HIGHLIGHT_BG = "#1a8a46";
+const DARK_HIGHLIGHT_TEXT = "#000000";
+
+const LIGHT_TEXT_COLOR = "#074d26";
+const LIGHT_HIGHLIGHT_BG = "#0a6b36";
+const LIGHT_HIGHLIGHT_TEXT = "#ffffff";
 
 type FontInfo = {
   font: undefined | Font;
@@ -66,7 +72,9 @@ const breakFont: FontInfo = (function () {
 
 export default function ScreenTextEngine(
   assists: Assists,
-  sceneRTT: THREE.Scene
+  sceneRTT: THREE.Scene,
+  onKeystroke?: () => void,
+  onClear?: () => void
 ) {
   h1Font.font = assists.publicPixelFont;
   h2Font.font = assists.chillFont;
@@ -76,7 +84,18 @@ export default function ScreenTextEngine(
   const rootGroup = new THREE.Group();
   sceneRTT.add(rootGroup);
 
-  const textMaterial = new THREE.MeshBasicMaterial({ color: textColor });
+  let activeTextColor =
+    getTheme() === "light" ? LIGHT_TEXT_COLOR : DARK_TEXT_COLOR;
+  let activeHighlightTextColor =
+    getTheme() === "light" ? LIGHT_HIGHLIGHT_TEXT : DARK_HIGHLIGHT_TEXT;
+
+  const textMaterial = new THREE.MeshBasicMaterial({ color: activeTextColor });
+  const textHighlightMaterial = new THREE.MeshBasicMaterial({
+    color: activeHighlightTextColor,
+  });
+  const textBgMaterial = new THREE.MeshBasicMaterial({
+    color: getTheme() === "light" ? LIGHT_HIGHLIGHT_BG : DARK_HIGHLIGHT_BG,
+  });
 
   const textColorMesh = new THREE.Mesh(
     new TextGeometry("", {
@@ -98,13 +117,13 @@ export default function ScreenTextEngine(
       curveSegments: 12,
       bevelEnabled: false,
     }),
-    new THREE.MeshBasicMaterial({ color: 0x000000 })
+    textHighlightMaterial
   );
   rootGroup.add(textBlackMesh);
 
   const textBgMesh = new THREE.Mesh(
     new THREE.PlaneBufferGeometry(0, 0),
-    new THREE.MeshBasicMaterial({ color: highlightBgColor })
+    textBgMaterial
   );
   rootGroup.add(textBgMesh);
 
@@ -116,10 +135,29 @@ export default function ScreenTextEngine(
   rootGroup.add(caret);
 
   let charUnderCaret: THREE.Mesh | undefined = undefined;
-  function updateCharUnderCaret(isBlack: boolean) {
+  function updateCharUnderCaret(isInverted: boolean) {
     if (charUnderCaret)
       (charUnderCaret.material as THREE.MeshBasicMaterial).color =
-        new THREE.Color(isBlack ? "black" : textColor);
+        new THREE.Color(
+          isInverted ? activeHighlightTextColor : activeTextColor
+        );
+  }
+
+  function setTheme(theme: ThemeMode) {
+    const isLight = theme === "light";
+    activeTextColor = isLight ? LIGHT_TEXT_COLOR : DARK_TEXT_COLOR;
+    activeHighlightTextColor = isLight
+      ? LIGHT_HIGHLIGHT_TEXT
+      : DARK_HIGHLIGHT_TEXT;
+
+    textMaterial.color.set(activeTextColor);
+    textHighlightMaterial.color.set(activeHighlightTextColor);
+    textBgMaterial.color.set(isLight ? LIGHT_HIGHLIGHT_BG : DARK_HIGHLIGHT_BG);
+
+    for (const c of inputBuffer) {
+      (c.material as THREE.MeshBasicMaterial).color.set(activeTextColor);
+    }
+    updateCharUnderCaret(caret.visible);
   }
 
   let caretTimeSinceUpdate = 1;
@@ -527,6 +565,9 @@ export default function ScreenTextEngine(
   }
 
   function userInput(change: Change, selectionPos: number) {
+    if (change.type === "add" || change.type === "del") {
+      onKeystroke?.();
+    }
     if (change.type === "add") {
       if (change.loc === "end") {
         caret.visible = true;
@@ -638,6 +679,8 @@ export default function ScreenTextEngine(
   }
 
   let maxScroll = rootGroup.position.y;
+  const imageMeshes: THREE.Mesh[] = [];
+
   function scroll(
     val: number,
     units: "lines" | "px",
@@ -654,8 +697,52 @@ export default function ScreenTextEngine(
     if (rootGroup.position.y < 0) rootGroup.position.y = 0;
     if (rootGroup.position.y > maxScroll) rootGroup.position.y = maxScroll;
   }
+  function scrollToTop() {
+    rootGroup.position.y = 0;
+  }
   function scrollToEnd() {
     if (rootGroup.position.y !== maxScroll) rootGroup.position.y = maxScroll;
+  }
+
+  function clear() {
+    delChar(inputBuffer);
+    inputBuffer = [];
+
+    for (const img of imageMeshes) {
+      rootGroup.remove(img);
+      img.geometry.dispose();
+      (img.material as THREE.Material).dispose();
+    }
+    imageMeshes.length = 0;
+
+    const emptyTextGeo = () =>
+      new TextGeometry("", {
+        font: h1Font.font as any,
+        size: h1Font.size,
+        height: 0.0001,
+        curveSegments: 12,
+        bevelEnabled: false,
+      });
+
+    textColorMesh.geometry.dispose();
+    textColorMesh.geometry = emptyTextGeo();
+
+    textBlackMesh.geometry.dispose();
+    textBlackMesh.geometry = emptyTextGeo();
+
+    textBgMesh.geometry.dispose();
+    textBgMesh.geometry = new THREE.PlaneBufferGeometry(0, 0);
+
+    charNextLoc.x = 0;
+    charNextLoc.y = 0;
+    terminalPromptOffset = 0;
+    oldNumberOfInputLines = 0;
+    maxScroll = 0;
+    rootGroup.position.y = 0;
+    charUnderCaret = undefined;
+    updateCaret(0);
+
+    onClear?.();
   }
 
   function placeImage(val: string) {
@@ -682,6 +769,7 @@ export default function ScreenTextEngine(
     imageFrame.position.set(1.4 / 2, -height * 0.5 - charNextLoc.y, -0.02);
     if (!params.get("noflow")) charNextLoc.y += height;
     rootGroup.add(imageFrame);
+    imageMeshes.push(imageFrame);
 
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load(url, (tex) => {
@@ -703,12 +791,16 @@ export default function ScreenTextEngine(
   }
 
   return {
+    rootGroup,
     tick,
     userInput,
     placeMarkdown,
     placeText,
     scroll,
+    scrollToTop,
     scrollToEnd,
     freezeInput,
+    clear,
+    setTheme,
   };
 }

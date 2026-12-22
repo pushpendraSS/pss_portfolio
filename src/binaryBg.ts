@@ -1,7 +1,9 @@
+import { getTheme, onThemeChange, ThemeMode } from "./theme";
+
 /**
  * Animated Binary / Machine Language background canvas for the hero & mainframe stage.
- * Renders streaming phosphor-green 0/1 binary columns with occasional machine-code
- * hex bytes and glowing leading glyphs behind the transparent 3D WebGL supercomputer.
+ * Renders streaming binary columns with occasional machine-code hex bytes behind
+ * the transparent 3D WebGL supercomputer, adapting to Dark and White Terminal modes.
  */
 export function initBinaryBackground() {
   const canvas = document.getElementById("binary-bg") as HTMLCanvasElement | null;
@@ -9,6 +11,8 @@ export function initBinaryBackground() {
 
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+
+  let currentTheme: ThemeMode = getTheme();
 
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
@@ -130,13 +134,24 @@ export function initBinaryBackground() {
         const fade = 1 - t / col.length;
         let alpha = fade * fade * (col.bright ? 0.42 : 0.24) * heroFade;
 
-        if (t === 0) {
-          // Leading bit glows gently
-          ctx.fillStyle = `rgba(175, 255, 205, ${(0.72 * heroFade).toFixed(3)})`;
-        } else if (t === 1) {
-          ctx.fillStyle = `rgba(51, 255, 102, ${(0.52 * heroFade).toFixed(3)})`;
+        if (currentTheme === "light") {
+          const lightAlpha = fade * fade * (col.bright ? 0.26 : 0.14) * heroFade;
+          if (t === 0) {
+            ctx.fillStyle = `rgba(0, 119, 153, ${(0.52 * heroFade).toFixed(3)})`;
+          } else if (t === 1) {
+            ctx.fillStyle = `rgba(11, 122, 62, ${(0.36 * heroFade).toFixed(3)})`;
+          } else {
+            ctx.fillStyle = `rgba(15, 95, 52, ${lightAlpha.toFixed(3)})`;
+          }
         } else {
-          ctx.fillStyle = `rgba(34, 197, 94, ${alpha.toFixed(3)})`;
+          if (t === 0) {
+            // Leading bit glows gently
+            ctx.fillStyle = `rgba(175, 255, 205, ${(0.72 * heroFade).toFixed(3)})`;
+          } else if (t === 1) {
+            ctx.fillStyle = `rgba(51, 255, 102, ${(0.52 * heroFade).toFixed(3)})`;
+          } else {
+            ctx.fillStyle = `rgba(34, 197, 94, ${alpha.toFixed(3)})`;
+          }
         }
 
         ctx.fillText(col.chars[charIdx], x, y);
@@ -157,6 +172,13 @@ export function initBinaryBackground() {
       window.requestAnimationFrame(renderFrame);
     }
   }
+
+  onThemeChange((nextTheme) => {
+    currentTheme = nextTheme;
+    if (prefersReducedMotion) {
+      window.requestAnimationFrame(renderFrame);
+    }
+  });
 
   window.requestAnimationFrame(renderFrame);
 }
