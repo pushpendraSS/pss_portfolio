@@ -45,12 +45,14 @@ function loadAssists(callback: (assists: Assists) => any) {
     loadingItemsDOM.textContent = `[${itemsLoaded}/${itemsTotal}] MOUNTING MODULE :: ${shortName}`;
   };
 
+  const base = import.meta.env.BASE_URL;
+
   // Fonts for 3D CRT terminal
   const fontLoader = new FontLoader(manager);
-  fontLoader.load("/fonts/public-pixel.json", (font) => {
+  fontLoader.load(`${base}fonts/public-pixel.json`, (font) => {
     assists.publicPixelFont = font;
   });
-  fontLoader.load("/fonts/chill.json", (font) => {
+  fontLoader.load(`${base}fonts/chill.json`, (font) => {
     assists.chillFont = font;
   });
 
@@ -58,12 +60,12 @@ function loadAssists(callback: (assists: Assists) => any) {
   const cubeTextureLoader = new THREE.CubeTextureLoader(manager);
   cubeTextureLoader.load(
     [
-      `/textures/environmentMap/px.jpg`,
-      `/textures/environmentMap/nx.jpg`,
-      `/textures/environmentMap/py.jpg`,
-      `/textures/environmentMap/ny.jpg`,
-      `/textures/environmentMap/pz.jpg`,
-      `/textures/environmentMap/nz.jpg`,
+      `${base}textures/environmentMap/px.jpg`,
+      `${base}textures/environmentMap/nx.jpg`,
+      `${base}textures/environmentMap/py.jpg`,
+      `${base}textures/environmentMap/ny.jpg`,
+      `${base}textures/environmentMap/pz.jpg`,
+      `${base}textures/environmentMap/nz.jpg`,
     ],
     (tex) => {
       assists.environmentMapTexture = tex;

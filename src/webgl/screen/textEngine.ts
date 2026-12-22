@@ -771,8 +771,11 @@ export default function ScreenTextEngine(
     rootGroup.add(imageFrame);
     imageMeshes.push(imageFrame);
 
+    const resolvedUrl = url.startsWith("/")
+      ? `${import.meta.env.BASE_URL}${url.slice(1)}`
+      : url;
     const textureLoader = new THREE.TextureLoader();
-    textureLoader.load(url, (tex) => {
+    textureLoader.load(resolvedUrl, (tex) => {
       tex.magFilter = THREE.NearestFilter;
       imageFrame.material = new THREE.MeshBasicMaterial({ map: tex });
     });

@@ -665,8 +665,8 @@ export function buildSupercomputer(
   const floorGridLight = new THREE.GridHelper(
     18,
     28,
-    new THREE.Color(0x8ea39a).convertSRGBToLinear(),
-    new THREE.Color(0xd6dfdb).convertSRGBToLinear()
+    new THREE.Color(0x94a3b8).convertSRGBToLinear(),
+    new THREE.Color(0xd5dde5).convertSRGBToLinear()
   );
   floorGridLight.position.set(0, -1.9, 0);
   floorGridLight.visible = false;
@@ -696,48 +696,49 @@ export function buildSupercomputer(
 
     if (isLightMode) {
       // Three.js r134 uses raw linear colors with sRGBEncoding output,
-      // so convert every sRGB hex to linear for accurate studio white/graphite colors.
+      // so convert every sRGB hex to linear for crisp contrast against BOTH
+      // the light page background (#f2f5f3) and the pure white CRT screen (#fafcfb).
 
-      // Crisp matte pearl-white industrial mainframe housing
-      chassisMat.color.setHex(0xeaf0ed).convertSRGBToLinear();
-      chassisMat.metalness = 0.04;
-      chassisMat.roughness = 0.44;
+      // Rich anodized titanium slate-blue outer monitor, wings, speakers & console deck
+      chassisMat.color.setHex(0x475569).convertSRGBToLinear();
+      chassisMat.metalness = 0.18;
+      chassisMat.roughness = 0.42;
       chassisMat.envMap = null;
       chassisMat.envMapIntensity = 0;
       chassisMat.needsUpdate = true;
 
-      // Deep matte space-graphite bezel mask, wing faceplates, keyboard tray & pedestal
-      darkTrimMat.color.setHex(0x1e2529).convertSRGBToLinear();
-      darkTrimMat.metalness = 0.1;
-      darkTrimMat.roughness = 0.56;
+      // Deep midnight-slate inner bezel shadow mask, wing faceplates, keyboard tray & pedestal
+      darkTrimMat.color.setHex(0x18212b).convertSRGBToLinear();
+      darkTrimMat.metalness = 0.14;
+      darkTrimMat.roughness = 0.52;
       darkTrimMat.envMap = null;
       darkTrimMat.envMapIntensity = 0;
       darkTrimMat.needsUpdate = true;
 
-      // Anodized cool silver-aluminum handles, louvers, switches & tape reels
-      brushedMetalMat.color.setHex(0x8e99a0).convertSRGBToLinear();
-      brushedMetalMat.metalness = 0.22;
-      brushedMetalMat.roughness = 0.32;
+      // Bright brushed cool-silver handles, louvers, switches, speaker grilles & bezel buttons
+      brushedMetalMat.color.setHex(0xbcc8d4).convertSRGBToLinear();
+      brushedMetalMat.metalness = 0.25;
+      brushedMetalMat.roughness = 0.3;
       brushedMetalMat.envMap = null;
       brushedMetalMat.envMapIntensity = 0;
       brushedMetalMat.needsUpdate = true;
 
-      // Clean alabaster mechanical keycaps contrasting sharply inside graphite tray
-      keycapMat.color.setHex(0xf3f6f5).convertSRGBToLinear();
-      keycapMat.metalness = 0.02;
+      // Crisp ivory-white mechanical keycaps popping cleanly inside midnight-slate keyboard tray
+      keycapMat.color.setHex(0xf1f5f9).convertSRGBToLinear();
+      keycapMat.metalness = 0.03;
       keycapMat.roughness = 0.46;
       keycapMat.envMap = null;
       keycapMat.envMapIntensity = 0;
       keycapMat.needsUpdate = true;
 
-      // True sRGB-calibrated hardware accents & telemetry indicators
+      // Vivid emerald, azure-cyan & Braun signal-orange telemetry accents
       phosphorEmissive.color.setHex(0x10b981).convertSRGBToLinear();
-      dimPhosphorMat.color.setHex(0x0b7a3e).convertSRGBToLinear();
-      cyanEmissive.color.setHex(0x0284c7).convertSRGBToLinear();
-      amberEmissive.color.setHex(0xea580c).convertSRGBToLinear();
-      meterBgMat.color.setHex(0xf6f9f7).convertSRGBToLinear();
+      dimPhosphorMat.color.setHex(0x059669).convertSRGBToLinear();
+      cyanEmissive.color.setHex(0x0ea5e9).convertSRGBToLinear();
+      amberEmissive.color.setHex(0xf97316).convertSRGBToLinear();
+      meterBgMat.color.setHex(0x0f172a).convertSRGBToLinear();
 
-      dimColor.setHex(0x2b343a).convertSRGBToLinear();
+      dimColor.setHex(0x283545).convertSRGBToLinear();
       ledOnColor.setHex(0x10b981).convertSRGBToLinear();
       screenLight.color.setHex(0xffffff).convertSRGBToLinear();
 
