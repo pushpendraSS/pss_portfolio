@@ -1,12 +1,28 @@
 import * as THREE from "three";
 import { mergeBufferGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { ThemeMode } from "../theme";
 
 export type SupercomputerRig = {
   group: THREE.Group;
   screenMesh: THREE.Mesh;
   powerBtnMesh: THREE.Mesh;
+  volDownBtnMesh: THREE.Mesh;
+  volUpBtnMesh: THREE.Mesh;
+  muteBtnMesh: THREE.Mesh;
   screenLight: THREE.PointLight;
-  tick: (elapsedTime: number, powerLevel: number) => void;
+  tick: (
+    elapsedTime: number,
+    powerLevel: number,
+    audioLevel?: {
+      volume: number;
+      muted: boolean;
+      activity: number;
+      bassEnergy: number;
+      trebleEnergy: number;
+      streaming: boolean;
+    }
+  ) => void;
+  setTheme: (theme: ThemeMode) => void;
 };
 
 /**
@@ -145,13 +161,82 @@ export function buildSupercomputer(
   maskRight.position.x = -screenW / 2 - 0.015;
   bezelGroup.add(maskRight);
 
-  // Thin glowing phosphor hairline accent on lower bezel
+  // Thin glowing phosphor hairline accent on center-right lower bezel
   const accentStrip = new THREE.Mesh(
-    new THREE.BoxBufferGeometry(screenW * 0.72, 0.012, 0.01),
+    new THREE.BoxBufferGeometry(0.7, 0.012, 0.01),
     phosphorEmissive
   );
-  accentStrip.position.set(0.18, -screenH / 2 - 0.11, -0.085);
+  accentStrip.position.set(-0.2, -screenH / 2 - 0.11, -0.085);
   bezelGroup.add(accentStrip);
+
+  // Tactile 3D Speaker Volume Controls on bottom-left bezel (+X is left from viewer)
+  const muteBtn = new THREE.Mesh(
+    new THREE.BoxBufferGeometry(0.11, 0.068, 0.055),
+    brushedMetalMat
+  );
+  muteBtn.name = "VolMuteButton";
+  muteBtn.position.set(0.94, -screenH / 2 - 0.11, -0.085);
+  bezelGroup.add(muteBtn);
+
+  const muteLedMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
+  const muteLed = new THREE.Mesh(
+    new THREE.BoxBufferGeometry(0.028, 0.028, 0.02),
+    muteLedMat
+  );
+  muteLed.position.set(0.94, -screenH / 2 - 0.11, -0.112);
+  bezelGroup.add(muteLed);
+
+  const volDownBtn = new THREE.Mesh(
+    new THREE.BoxBufferGeometry(0.11, 0.068, 0.055),
+    brushedMetalMat
+  );
+  volDownBtn.name = "VolDownButton";
+  volDownBtn.position.set(0.78, -screenH / 2 - 0.11, -0.085);
+  bezelGroup.add(volDownBtn);
+
+  // Embossed "−" bar on VOL- button
+  const minusGlyph = new THREE.Mesh(
+    new THREE.BoxBufferGeometry(0.052, 0.012, 0.012),
+    phosphorEmissive
+  );
+  minusGlyph.position.set(0.78, -screenH / 2 - 0.11, -0.114);
+  bezelGroup.add(minusGlyph);
+
+  const volUpBtn = new THREE.Mesh(
+    new THREE.BoxBufferGeometry(0.11, 0.068, 0.055),
+    brushedMetalMat
+  );
+  volUpBtn.name = "VolUpButton";
+  volUpBtn.position.set(0.62, -screenH / 2 - 0.11, -0.085);
+  bezelGroup.add(volUpBtn);
+
+  // Embossed "+" cross on VOL+ button
+  const plusH = new THREE.Mesh(
+    new THREE.BoxBufferGeometry(0.052, 0.012, 0.012),
+    phosphorEmissive
+  );
+  plusH.position.set(0.62, -screenH / 2 - 0.11, -0.114);
+  bezelGroup.add(plusH);
+  const plusV = new THREE.Mesh(
+    new THREE.BoxBufferGeometry(0.012, 0.052, 0.012),
+    phosphorEmissive
+  );
+  plusV.position.set(0.62, -screenH / 2 - 0.11, -0.114);
+  bezelGroup.add(plusV);
+
+  // 5-Segment 3D Volume Level LED Bar beside VOL+
+  const volSegMats: THREE.MeshBasicMaterial[] = [];
+  for (let i = 0; i < 5; i++) {
+    const segMat = new THREE.MeshBasicMaterial({ color: 0x33ff66 });
+    const seg = new THREE.Mesh(
+      new THREE.BoxBufferGeometry(0.036, 0.022 + i * 0.007, 0.018),
+      segMat
+    );
+    // Ordered left-to-right from viewer's eye (+X -> -X)
+    seg.position.set(0.49 - i * 0.056, -screenH / 2 - 0.118 + i * 0.0035, -0.088);
+    bezelGroup.add(seg);
+    volSegMats.push(segMat);
+  }
 
   // Power button + power LED on bottom-right bezel (from viewer: -X is right)
   const powerBtn = new THREE.Mesh(
@@ -332,9 +417,10 @@ export function buildSupercomputer(
   meterFrame.position.set(0, 0.38, -0.4);
   rightWing.add(meterFrame);
 
+  const meterBgMat = new THREE.MeshBasicMaterial({ color: 0x030a06 });
   const meterBg = new THREE.Mesh(
     new THREE.PlaneBufferGeometry(0.56, 0.6),
-    new THREE.MeshBasicMaterial({ color: 0x030a06 })
+    meterBgMat
   );
   meterBg.rotation.y = Math.PI;
   meterBg.position.set(0, 0.38, -0.428);
@@ -478,6 +564,91 @@ export function buildSupercomputer(
   group.add(kbGroup);
 
   // ---------------------------------------------------------------------------
+  // 4B. DUAL BUILT-IN 3D STEREO SPEAKERS (Left & Right Flanking Acoustic Pods)
+  // ---------------------------------------------------------------------------
+  const speakerWoofers: THREE.Mesh[] = [];
+  const speakerRings: THREE.Mesh[] = [];
+  const speakerEqBars: { mesh: THREE.Mesh; phase: number }[] = [];
+
+  for (const side of [-1, 1]) {
+    const spkGroup = new THREE.Group();
+    spkGroup.position.set(side * 1.98, -0.92, -0.58);
+    spkGroup.rotation.y = -side * 0.26; // Angled slightly toward listener
+
+    // Outer acoustic cabinet
+    const cabinet = new THREE.Mesh(
+      new THREE.BoxBufferGeometry(0.56, 0.66, 0.44),
+      chassisMat
+    );
+    spkGroup.add(cabinet);
+
+    // Dark acoustic baffle recess
+    const baffle = new THREE.Mesh(
+      new THREE.BoxBufferGeometry(0.46, 0.56, 0.04),
+      darkTrimMat
+    );
+    baffle.position.z = -0.21;
+    spkGroup.add(baffle);
+
+    // Glowing woofer surround ring
+    const ring = new THREE.Mesh(
+      new THREE.TorusBufferGeometry(0.145, 0.014, 8, 28),
+      phosphorEmissive
+    );
+    ring.position.set(0, 0.06, -0.235);
+    spkGroup.add(ring);
+    speakerRings.push(ring);
+
+    // Pulsing woofer cone / dust cap
+    const cone = new THREE.Mesh(
+      new THREE.CylinderBufferGeometry(0.065, 0.125, 0.045, 20),
+      brushedMetalMat
+    );
+    cone.rotation.x = Math.PI / 2;
+    cone.position.set(0, 0.06, -0.232);
+    spkGroup.add(cone);
+    speakerWoofers.push(cone);
+
+    // Tweeter accent dot at top of baffle
+    const tweeter = new THREE.Mesh(
+      new THREE.CylinderBufferGeometry(0.032, 0.032, 0.02, 16),
+      cyanEmissive
+    );
+    tweeter.rotation.x = Math.PI / 2;
+    tweeter.position.set(0, 0.225, -0.232);
+    spkGroup.add(tweeter);
+
+    // Protective horizontal metallic speaker grille slats
+    const slatGeos: THREE.BufferGeometry[] = [];
+    for (let s = 0; s < 5; s++) {
+      const slat = new THREE.BoxBufferGeometry(0.42, 0.012, 0.012);
+      slat.translate(0, -0.06 + s * 0.06, -0.252);
+      slatGeos.push(slat);
+    }
+    const grilleMesh = new THREE.Mesh(
+      mergeBufferGeometries(slatGeos),
+      brushedMetalMat
+    );
+    spkGroup.add(grilleMesh);
+
+    // Mini 4-bar audio output meter along bottom of each speaker
+    for (let b = 0; b < 4; b++) {
+      const eq = new THREE.Mesh(
+        new THREE.BoxBufferGeometry(0.065, 0.025, 0.014),
+        b === 3 ? cyanEmissive : phosphorEmissive
+      );
+      eq.position.set(-0.12 + b * 0.08, -0.205, -0.236);
+      spkGroup.add(eq);
+      speakerEqBars.push({
+        mesh: eq,
+        phase: (side > 0 ? 0 : 1.7) + b * 0.9,
+      });
+    }
+
+    group.add(spkGroup);
+  }
+
+  // ---------------------------------------------------------------------------
   // 5. SERVER-ROOM PEDESTAL & HOLOGRAPHIC PHOSPHOR FLOOR GRID
   // ---------------------------------------------------------------------------
   const pedestal = new THREE.Mesh(
@@ -487,9 +658,19 @@ export function buildSupercomputer(
   pedestal.position.set(0, -1.62, 0.25);
   group.add(pedestal);
 
-  const floorGrid = new THREE.GridHelper(18, 28, 0x22cc55, 0x0b2e1a);
-  floorGrid.position.set(0, -1.9, 0);
-  group.add(floorGrid);
+  const floorGridDark = new THREE.GridHelper(18, 28, 0x22cc55, 0x0b2e1a);
+  floorGridDark.position.set(0, -1.9, 0);
+  group.add(floorGridDark);
+
+  const floorGridLight = new THREE.GridHelper(
+    18,
+    28,
+    new THREE.Color(0x8ea39a).convertSRGBToLinear(),
+    new THREE.Color(0xd6dfdb).convertSRGBToLinear()
+  );
+  floorGridLight.position.set(0, -1.9, 0);
+  floorGridLight.visible = false;
+  group.add(floorGridLight);
 
   // ---------------------------------------------------------------------------
   // 6. DYNAMIC CRT PHOSPHOR GLOW LIGHT
@@ -499,8 +680,9 @@ export function buildSupercomputer(
   group.add(screenLight);
 
   // ---------------------------------------------------------------------------
-  // 7. ANIMATION TICK (LEDs, Throughput Bars, Spinning Tape Reels, CRT Power)
+  // 7. ANIMATION TICK & THEME SWITCHING (Dark Obsidian vs Ceramic White Terminal)
   // ---------------------------------------------------------------------------
+  let isLightMode = false;
   const dimColor = new THREE.Color(0x061a0e);
   const ledOnColor = new THREE.Color(0x33ff66);
   const ledStandbyHi = new THREE.Color(0xff3b30);
@@ -509,10 +691,143 @@ export function buildSupercomputer(
   let reelAngle = 0;
   let lastElapsed = 0;
 
-  const tick = (elapsedTime: number, powerLevel: number) => {
+  const setTheme = (theme: ThemeMode) => {
+    isLightMode = theme === "light";
+
+    if (isLightMode) {
+      // Three.js r134 uses raw linear colors with sRGBEncoding output,
+      // so convert every sRGB hex to linear for accurate studio white/graphite colors.
+
+      // Crisp matte pearl-white industrial mainframe housing
+      chassisMat.color.setHex(0xeaf0ed).convertSRGBToLinear();
+      chassisMat.metalness = 0.04;
+      chassisMat.roughness = 0.44;
+      chassisMat.envMap = null;
+      chassisMat.envMapIntensity = 0;
+      chassisMat.needsUpdate = true;
+
+      // Deep matte space-graphite bezel mask, wing faceplates, keyboard tray & pedestal
+      darkTrimMat.color.setHex(0x1e2529).convertSRGBToLinear();
+      darkTrimMat.metalness = 0.1;
+      darkTrimMat.roughness = 0.56;
+      darkTrimMat.envMap = null;
+      darkTrimMat.envMapIntensity = 0;
+      darkTrimMat.needsUpdate = true;
+
+      // Anodized cool silver-aluminum handles, louvers, switches & tape reels
+      brushedMetalMat.color.setHex(0x8e99a0).convertSRGBToLinear();
+      brushedMetalMat.metalness = 0.22;
+      brushedMetalMat.roughness = 0.32;
+      brushedMetalMat.envMap = null;
+      brushedMetalMat.envMapIntensity = 0;
+      brushedMetalMat.needsUpdate = true;
+
+      // Clean alabaster mechanical keycaps contrasting sharply inside graphite tray
+      keycapMat.color.setHex(0xf3f6f5).convertSRGBToLinear();
+      keycapMat.metalness = 0.02;
+      keycapMat.roughness = 0.46;
+      keycapMat.envMap = null;
+      keycapMat.envMapIntensity = 0;
+      keycapMat.needsUpdate = true;
+
+      // True sRGB-calibrated hardware accents & telemetry indicators
+      phosphorEmissive.color.setHex(0x10b981).convertSRGBToLinear();
+      dimPhosphorMat.color.setHex(0x0b7a3e).convertSRGBToLinear();
+      cyanEmissive.color.setHex(0x0284c7).convertSRGBToLinear();
+      amberEmissive.color.setHex(0xea580c).convertSRGBToLinear();
+      meterBgMat.color.setHex(0xf6f9f7).convertSRGBToLinear();
+
+      dimColor.setHex(0x2b343a).convertSRGBToLinear();
+      ledOnColor.setHex(0x10b981).convertSRGBToLinear();
+      screenLight.color.setHex(0xffffff).convertSRGBToLinear();
+
+      floorGridDark.visible = false;
+      floorGridLight.visible = true;
+    } else {
+      // Obsidian phosphor supercomputer console
+      chassisMat.color.setHex(0x151d1a);
+      chassisMat.metalness = 0.65;
+      chassisMat.roughness = 0.38;
+      chassisMat.envMap = envMap;
+      chassisMat.envMapIntensity = 0.9;
+      chassisMat.needsUpdate = true;
+
+      darkTrimMat.color.setHex(0x0b100e);
+      darkTrimMat.metalness = 0.5;
+      darkTrimMat.roughness = 0.55;
+      darkTrimMat.envMap = envMap;
+      darkTrimMat.envMapIntensity = 0.5;
+      darkTrimMat.needsUpdate = true;
+
+      brushedMetalMat.color.setHex(0x26342f);
+      brushedMetalMat.metalness = 0.85;
+      brushedMetalMat.roughness = 0.28;
+      brushedMetalMat.envMap = envMap;
+      brushedMetalMat.envMapIntensity = 1.1;
+      brushedMetalMat.needsUpdate = true;
+
+      keycapMat.color.setHex(0x1b2421);
+      keycapMat.metalness = 0.35;
+      keycapMat.roughness = 0.5;
+      keycapMat.envMap = envMap;
+      keycapMat.envMapIntensity = 0.6;
+      keycapMat.needsUpdate = true;
+
+      phosphorEmissive.color.setHex(0x33ff66);
+      dimPhosphorMat.color.setHex(0x0d5c2b);
+      cyanEmissive.color.setHex(0x00e5ff);
+      amberEmissive.color.setHex(0xffb000);
+      meterBgMat.color.setHex(0x030a06);
+
+      dimColor.setHex(0x061a0e);
+      ledOnColor.setHex(0x33ff66);
+      screenLight.color.setHex(0x33ff66);
+
+      floorGridDark.visible = true;
+      floorGridLight.visible = false;
+    }
+  };
+
+  const lightLedTemp = new THREE.Color();
+  const volActiveColor = new THREE.Color();
+  const volMutedColor = new THREE.Color(0xff3b30);
+
+  const tick = (
+    elapsedTime: number,
+    powerLevel: number,
+    audioLevel?: {
+      volume: number;
+      muted: boolean;
+      activity: number;
+      bassEnergy: number;
+      trebleEnergy: number;
+      streaming: boolean;
+    }
+  ) => {
     const dt = Math.min(0.05, Math.max(0, elapsedTime - lastElapsed));
     lastElapsed = elapsedTime;
     const pwr = Math.max(0, Math.min(1, powerLevel));
+
+    const vol = audioLevel?.volume ?? 70;
+    const isMuted = audioLevel?.muted ?? false;
+    const effVol = isMuted ? 0 : vol / 100;
+    const streamingPulse =
+      audioLevel?.streaming && effVol > 0 && pwr > 0.35
+        ? (0.28 +
+            0.28 * Math.abs(Math.sin(elapsedTime * 5.2)) +
+            0.18 * Math.abs(Math.cos(elapsedTime * 9.3))) *
+          effVol
+        : 0;
+    const spkActivity =
+      pwr > 0.35 ? Math.max(audioLevel?.activity ?? 0, streamingPulse) : 0;
+    const bassPulse =
+      pwr > 0.35
+        ? Math.max(audioLevel?.bassEnergy ?? 0, streamingPulse * 0.9)
+        : 0;
+    const treblePulse =
+      pwr > 0.35
+        ? Math.max(audioLevel?.trebleEnergy ?? 0, streamingPulse * 0.75)
+        : 0;
 
     // Power button tactile depression + standby/active LED
     powerBtn.position.z = -0.085 + (1 - pwr) * 0.015;
@@ -523,6 +838,56 @@ export function buildSupercomputer(
       powerLedMat.color.copy(ledStandbyLo).lerp(ledStandbyHi, pulse);
     }
 
+    // 3D Bezel Volume LED bar + Mute button LED
+    const litSegments = isMuted ? 0 : Math.ceil((vol / 100) * 5);
+    if (isLightMode) {
+      volActiveColor.setHex(0x10b981).convertSRGBToLinear();
+      volMutedColor.setHex(0xdc2626).convertSRGBToLinear();
+    } else {
+      volActiveColor.setHex(0x33ff66);
+      volMutedColor.setHex(0xff3b30);
+    }
+
+    muteBtn.position.z = -0.085 + (isMuted ? 0.012 : 0);
+    muteLedMat.color.copy(
+      pwr <= 0.2 ? dimColor : isMuted || vol === 0 ? volMutedColor : cyanEmissive.color
+    );
+
+    for (let i = 0; i < volSegMats.length; i++) {
+      const lit = pwr > 0.2 && i < litSegments;
+      if (lit) {
+        volSegMats[i].color.copy(i === 4 ? cyanEmissive.color : volActiveColor);
+      } else {
+        volSegMats[i].color.copy(dimColor);
+      }
+    }
+
+    // Dual 3D stereo speaker cone excursion (driven by live bass FFT!) & mini EQ bars (bass + treble)
+    for (let i = 0; i < speakerWoofers.length; i++) {
+      const thump =
+        bassPulse > 0.01
+          ? (0.012 + Math.abs(Math.sin(elapsedTime * (22 + i * 3))) * 0.018) *
+            bassPulse
+          : 0;
+      speakerWoofers[i].position.z = -0.232 - thump;
+      const ringScale = 1 + bassPulse * 0.075;
+      speakerRings[i].scale.set(ringScale, ringScale, 1);
+    }
+    for (let idx = 0; idx < speakerEqBars.length; idx++) {
+      const eq = speakerEqBars[idx];
+      const barIndex = idx % 4;
+      const bandEnergy =
+        barIndex <= 1 ? bassPulse : barIndex === 2 ? spkActivity : treblePulse;
+      const bounce =
+        bandEnergy > 0.01
+          ? 0.25 +
+            0.75 *
+              (0.45 + 0.55 * Math.abs(Math.sin(elapsedTime * 8.5 + eq.phase))) *
+              Math.min(1.2, bandEnergy * 1.45)
+          : 0.12 * effVol * pwr;
+      eq.mesh.scale.y = Math.max(0.15, bounce * 2.5);
+    }
+
     // Organic mainframe LED activity (dims down when monitor/console sleeps)
     for (const led of blinkingLeds) {
       const wave =
@@ -530,7 +895,12 @@ export function buildSupercomputer(
         Math.cos(elapsedTime * (led.speed * 0.43) + led.phase * 1.7);
       const active = wave > 0.15 && pwr > 0.2;
       const mat = led.mesh.material as THREE.MeshBasicMaterial;
-      tempColor.copy(dimColor).lerp(active ? led.baseColor : dimColor, pwr);
+      if (isLightMode && active) {
+        lightLedTemp.copy(led.baseColor).convertSRGBToLinear();
+        tempColor.copy(dimColor).lerp(lightLedTemp, pwr);
+      } else {
+        tempColor.copy(dimColor).lerp(active ? led.baseColor : dimColor, pwr);
+      }
       mat.color.copy(tempColor);
     }
 
@@ -553,12 +923,24 @@ export function buildSupercomputer(
     reels[1].rotation.z = -reelAngle * 0.42;
 
     // Subtle CRT phosphor flicker scaled by power state
+    const lightScale = isLightMode ? 0.08 : 1.0;
     screenLight.intensity =
       pwr *
+      lightScale *
       (1.45 +
         Math.sin(elapsedTime * 11.0) * 0.05 +
         Math.sin(elapsedTime * 3.7) * 0.08);
   };
 
-  return { group, screenMesh, powerBtnMesh: powerBtn, screenLight, tick };
+  return {
+    group,
+    screenMesh,
+    powerBtnMesh: powerBtn,
+    volDownBtnMesh: volDownBtn,
+    volUpBtnMesh: volUpBtn,
+    muteBtnMesh: muteBtn,
+    screenLight,
+    tick,
+    setTheme,
+  };
 }

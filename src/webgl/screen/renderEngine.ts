@@ -9,6 +9,7 @@ import noiseFragmentShader from "../shaders/noise.frag?raw";
 import { Lag } from "./lag";
 import { ShaderToScreen } from "./shaderToScreen";
 import { Assists } from "../loader";
+import { getTheme, ThemeMode } from "../../theme";
 
 export default function ScreenRenderEngine(
   assists: Assists,
@@ -46,6 +47,11 @@ export default function ScreenRenderEngine(
   let powerTarget = 1;
   let powerLevel = 0.001;
 
+  // Theme State (0 = dark phosphor CRT, 1 = crisp white terminal CRT)
+  const initialLight = getTheme() === "light" ? 1 : 0;
+  let lightTarget = initialLight;
+  let lightLevel = initialLight;
+
   const setPower = (on: boolean) => {
     powerTarget = on ? 1 : 0;
   };
@@ -69,9 +75,19 @@ export default function ScreenRenderEngine(
       }
     }
 
+    if (lightLevel !== lightTarget) {
+      const step = deltaTime * 4.5;
+      if (lightLevel < lightTarget) {
+        lightLevel = Math.min(lightTarget, lightLevel + step);
+      } else {
+        lightLevel = Math.max(lightTarget, lightLevel - step);
+      }
+    }
+
     shaderToScreen.shader.uniforms.uTime.value = elapsedTime;
     shaderToScreen.shader.uniforms.uProgress.value = uProgress;
     shaderToScreen.shader.uniforms.uPower.value = powerLevel;
+    shaderToScreen.shader.uniforms.uLightMode.value = lightLevel;
 
     shaderToScreen.render(renderer);
 
@@ -92,6 +108,7 @@ export default function ScreenRenderEngine(
         uTime: { value: 1 },
         uProgress: { value: 1.2 },
         uPower: { value: powerLevel },
+        uLightMode: { value: lightLevel },
       },
       vertexShader: vertexShader,
       fragmentShader: noiseFragmentShader,
@@ -107,6 +124,37 @@ export default function ScreenRenderEngine(
   material.envMap = environmentMapTexture;
   material.envMapIntensity = 0.55;
   material.map = shaderToScreen.outputTexture.texture;
+  material.emissive = new THREE.Color(0xffffff);
+  material.emissiveMap = shaderToScreen.outputTexture.texture;
+  material.emissiveIntensity = 0;
+
+  const setTheme = (theme: ThemeMode) => {
+    const isLight = theme === "light";
+    lightTarget = isLight ? 1 : 0;
+    sceneRTT.background = new THREE.Color(isLight ? 0xfafcfb : 0x000000);
+    // Disable UnrealBloomPass in light mode so white background never blooms over dark text
+    bloomPass.enabled = !isLight;
+    bloomPass.strength = isLight ? 0.0 : 0.34;
+    if (isLight) {
+      // Pure self-illuminated crisp white terminal screen free of ambient shadows or room reflections
+      material.color.setHex(0x000000);
+      material.emissiveIntensity = 1.0;
+      material.metalness = 0.0;
+      material.roughness = 0.45;
+      material.envMap = null;
+      material.envMapIntensity = 0;
+    } else {
+      material.color.setHex(0xffffff);
+      material.emissiveIntensity = 0.0;
+      material.metalness = 0.05;
+      material.roughness = 0.18;
+      material.envMap = environmentMapTexture;
+      material.envMapIntensity = 0.55;
+    }
+    material.needsUpdate = true;
+  };
+
+  setTheme(getTheme());
 
   return {
     tick,
@@ -115,5 +163,6 @@ export default function ScreenRenderEngine(
     togglePower,
     isPoweredOn,
     getPowerLevel,
+    setTheme,
   };
 }

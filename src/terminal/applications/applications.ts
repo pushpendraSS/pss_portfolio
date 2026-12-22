@@ -7,12 +7,19 @@ import mkdir from "./mkdir";
 import pwd from "./pwd";
 import show from "./show";
 import touch from "./touch";
+import youtube from "./youtube";
+import games, { launchGameApp } from "./games";
+import vol from "./vol";
+import { bassApp, eqApp, musicApp, trebleApp } from "./music";
+import historyCmd from "./history";
+import { getTheme, setTheme, toggleTheme } from "../../theme";
 // @ts-ignore
 import helpMD from "./assets/help.md?raw";
 
 export default function Applications(
   print: (s: string, md?: boolean) => void,
-  path: FileSystemType
+  path: FileSystemType,
+  onClear?: () => void
 ) {
   const help = (args: string[], options: string[]) => {
     let helpStr: string = helpMD;
@@ -63,6 +70,52 @@ export default function Applications(
     },
   };
 
+  const theme = {
+    docs: {
+      name: "theme",
+      short: "switch light (white) / dark terminal",
+      long: "",
+    },
+    app: (args: string[], options: string[]) => {
+      if (options.find((o) => o === "-h" || o === "-help")) {
+        print(`\ntheme [light|dark] – switch between white and dark terminal`);
+        return;
+      }
+      const arg = args[0]?.toLowerCase();
+      if (arg === "light" || arg === "white") {
+        setTheme("light");
+        print("\nSwitched to WHITE TERMINAL (light) mode.");
+      } else if (arg === "dark") {
+        setTheme("dark");
+        print("\nSwitched to DARK PHOSPHOR (dark) mode.");
+      } else if (!arg || arg === "toggle") {
+        const next = toggleTheme();
+        print(
+          next === "light"
+            ? "\nSwitched to WHITE TERMINAL (light) mode."
+            : "\nSwitched to DARK PHOSPHOR (dark) mode."
+        );
+      } else {
+        print(`\nCurrent theme: ${getTheme()}. Use: theme light | theme dark`);
+      }
+    },
+  };
+
+  const clear = {
+    docs: {
+      name: "clear",
+      short: "clear the terminal screen (or Ctrl+L)",
+      long: "",
+    },
+    app: (_args: string[], options: string[]) => {
+      if (options.find((o) => o === "-h" || o === "-help" || o === "--help")) {
+        print("\nclear / cls - clear the CRT terminal window");
+        return;
+      }
+      onClear?.();
+    },
+  };
+
   const apps = {
     ls: ls(print, path),
     cd: cd(print, path),
@@ -71,7 +124,27 @@ export default function Applications(
     pwd: pwd(print, path),
     mkdir: mkdir(print, path),
     touch: touch(print, path),
+    clear,
     hello: hello(print, path),
+    youtube: youtube(print, path),
+    games: games(print, path),
+    snake: launchGameApp("snake", "snake", "play CRT snake game")(print, path),
+    bricks: launchGameApp("bricks", "bricks", "play CRT brick breaker")(
+      print,
+      path
+    ),
+    pong: launchGameApp("pong", "pong", "play 1vCPU CRT pong")(print, path),
+    invaders: launchGameApp("invaders", "invaders", "play cyber space invaders")(
+      print,
+      path
+    ),
+    vol: vol(print, path),
+    music: musicApp(print, path),
+    bass: bassApp(print, path),
+    treble: trebleApp(print, path),
+    eq: eqApp(print, path),
+    history: historyCmd(print, path),
+    theme,
     poweroff,
     reboot,
   };
@@ -82,6 +155,18 @@ export default function Applications(
     if (app) return app.app;
 
     if (appName === "cat") return apps.show.app;
+    if (appName === "cls") return apps.clear.app;
+    if (appName === "yt") return apps.youtube.app;
+    if (appName === "play") return apps.games.app;
+    if (appName === "breakout" || appName === "brick") return apps.bricks.app;
+    if (appName === "space" || appName === "shooter") return apps.invaders.app;
+    if (appName === "volume") return apps.vol.app;
+    if (appName === "radio" || appName === "bgm") return apps.music.app;
+    if (appName === "troble") return apps.treble.app;
+    if (appName === "base") return apps.bass.app;
+    if (appName === "mute") {
+      return () => apps.vol.app(["toggle"], []);
+    }
     if (appName === "shutdown") return apps.poweroff.app;
     if (appName === "help") return help;
 

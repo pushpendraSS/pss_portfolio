@@ -4,7 +4,27 @@ import Screen from "./screen/";
 import Stats from "stats.js";
 import { loadAssists } from "./loader";
 import { buildSupercomputer } from "./supercomputer";
+import { createYouTubeScreen } from "./youtubeScreen";
 import { Vector3 } from "three";
+import { getTheme, onThemeChange, ThemeMode } from "../theme";
+import {
+  adjustBass,
+  adjustTreble,
+  adjustVolume,
+  AudioChangeDetail,
+  getAudioState,
+  nextTrack,
+  onAudioChange,
+  playPowerToggle,
+  prevTrack,
+  resetEq,
+  setBass,
+  setTreble,
+  setVolume,
+  stopMusic,
+  toggleMusic,
+  toggleMute,
+} from "../audio";
 
 function valMap(x: number, from: [number, number], to: [number, number]) {
   const y = ((x - from[0]) / (from[1] - from[0])) * (to[1] - to[0]) + to[0];
@@ -66,6 +86,9 @@ export default function WebGL() {
     // Studio & Mainframe Lighting
     const ambientLight = new THREE.AmbientLight(0x88ffd0, 0.42);
     scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x5c6b73, 0);
+    scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(0xd8ffee, 1.15);
     keyLight.position.set(2.5, 4.0, -3.5);
@@ -130,10 +153,13 @@ export default function WebGL() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputEncoding = THREE.sRGBEncoding;
 
+    let youtubeScreen: ReturnType<typeof createYouTubeScreen> | undefined;
+
     function updateCanvasSize(width: number, height: number) {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      youtubeScreen?.resize(width, height);
     }
 
     window.addEventListener(
@@ -162,10 +188,262 @@ export default function WebGL() {
     );
     scene.add(supercomputer.group);
 
-    // Sync Power HUD button state
+    // 3D-synced YouTube CRT Overlay (launched via `youtube` / `yt` terminal command)
+    youtubeScreen = createYouTubeScreen(sizes.width, sizes.height, () => {
+      // Pause built-in synth music and close any running game so audio doesn't clash
+      stopMusic();
+      window.dispatchEvent(
+        new CustomEvent("crt-game-command", { detail: { action: "stop" } })
+      );
+      if (!screen.screenRenderEngine.isPoweredOn()) {
+        setMonitorPower(true);
+      }
+    });
+
+    // Stop YouTube if a CRT arcade game launches
+    window.addEventListener("crt-game-command", (ev: Event) => {
+      const detail = (ev as CustomEvent<{ action: string }>).detail;
+      if (detail?.action === "start") {
+        if (youtubeScreen?.isActive()) youtubeScreen.stop();
+        if (!screen.screenRenderEngine.isPoweredOn()) setMonitorPower(true);
+      }
+    });
+
+    // Apply Light (White Terminal) / Dark (Obsidian Mainframe) theme across 3D scene
+    function applySceneTheme(theme: ThemeMode) {
+      const isLight = theme === "light";
+      scene.fog = new THREE.FogExp2(
+        isLight ? 0xf2f5f3 : 0x040907,
+        isLight ? 0.032 : 0.055
+      );
+
+      if (isLight) {
+        // Balanced 3-point product-render studio lighting for pearl-white hardware
+        ambientLight.color.setHex(0xffffff);
+        ambientLight.intensity = 0.18;
+        hemiLight.color.setHex(0xffffff);
+        hemiLight.groundColor.setHex(0x64748b);
+        hemiLight.intensity = 0.72;
+        keyLight.color.setHex(0xffffff);
+        keyLight.intensity = 0.85;
+        rimLight.color.setHex(0xdbeafe);
+        rimLight.intensity = 0.48;
+        underGlow.color.setHex(0x94a3b8);
+        underGlow.intensity = 0.12;
+      } else {
+        ambientLight.color.setHex(0x88ffd0);
+        ambientLight.intensity = 0.42;
+        hemiLight.intensity = 0;
+        keyLight.color.setHex(0xd8ffee);
+        keyLight.intensity = 1.15;
+        rimLight.color.setHex(0x00e5ff);
+        rimLight.intensity = 0.85;
+        underGlow.color.setHex(0x16a34a);
+        underGlow.intensity = 0.85;
+      }
+
+      supercomputer.setTheme(theme);
+      screen.setTheme(theme);
+    }
+
+    applySceneTheme(getTheme());
+    onThemeChange(applySceneTheme);
+
+    // Sync Power + Stereo Speaker HUD controls
+    const hardwareHud = document.getElementById("crt-hardware-hud");
+    const termScrollHud = document.getElementById("crt-term-scroll-hud");
+    const termScrollUpBtn = document.getElementById("term-scroll-up");
+    const termScrollDownBtn = document.getElementById("term-scroll-down");
+
+    function bindHoldScroll(btn: HTMLElement | null, lines: number) {
+      if (!btn) return;
+      let holdTimer: number | undefined;
+      const step = () => {
+        window.dispatchEvent(
+          new CustomEvent("crt-terminal-scroll", { detail: { lines } })
+        );
+      };
+      const stopHold = () => {
+        if (holdTimer !== undefined) {
+          window.clearInterval(holdTimer);
+          holdTimer = undefined;
+        }
+      };
+      btn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        step();
+        stopHold();
+        holdTimer = window.setInterval(step, 95);
+      });
+      btn.addEventListener("pointerup", stopHold);
+      btn.addEventListener("pointerleave", stopHold);
+      btn.addEventListener("pointercancel", stopHold);
+      btn.addEventListener("click", (e) => e.stopPropagation());
+    }
+    bindHoldScroll(termScrollUpBtn, -2);
+    bindHoldScroll(termScrollDownBtn, 2);
     const powerHudBtn = document.getElementById("crt-power-btn");
     const powerHudLabel = document.getElementById("crt-power-label");
+    const speakerHud = document.getElementById("crt-speaker-hud");
+    const spkMuteBtn = document.getElementById("spk-mute-btn");
+    const spkVolDownBtn = document.getElementById("spk-vol-down");
+    const spkVolUpBtn = document.getElementById("spk-vol-up");
+    const spkVolLabel = document.getElementById("spk-vol-label");
+    const spkMusicBtn = document.getElementById("spk-music-btn");
+    const spkMusicIcon = document.getElementById("spk-music-icon");
+    const spkEqBtn = document.getElementById("spk-eq-btn");
+    const eqDrawer = document.getElementById("crt-eq-drawer");
+    const eqResetBtn = document.getElementById("eq-reset-btn");
+    const eqCloseBtn = document.getElementById("eq-close-btn");
+    const musicPrevBtn = document.getElementById("music-prev-btn");
+    const musicToggleBtn = document.getElementById("music-toggle-btn");
+    const musicNextBtn = document.getElementById("music-next-btn");
+    const musicPlayIcon = document.getElementById("music-play-icon");
+    const musicTrackName = document.getElementById("music-track-name");
+    const bassSlider = document.getElementById(
+      "eq-bass-slider"
+    ) as HTMLInputElement | null;
+    const trebleSlider = document.getElementById(
+      "eq-treble-slider"
+    ) as HTMLInputElement | null;
+    const bassValEl = document.getElementById("eq-bass-val");
+    const trebleValEl = document.getElementById("eq-treble-val");
+    const bassDownBtn = document.getElementById("eq-bass-down");
+    const bassUpBtn = document.getElementById("eq-bass-up");
+    const trebleDownBtn = document.getElementById("eq-treble-down");
+    const trebleUpBtn = document.getElementById("eq-treble-up");
+    const spkBarBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("#spk-vol-bars .spk-bar")
+    );
     let rebootTimer: number | undefined;
+
+    function formatDb(db: number) {
+      return `${db > 0 ? "+" : ""}${db}dB`;
+    }
+
+    function setEqDrawerOpen(open: boolean) {
+      if (eqDrawer) eqDrawer.dataset.open = open ? "true" : "false";
+      if (spkEqBtn) spkEqBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    function syncSpeakerHud(detail: Pick<AudioChangeDetail, "volume" | "muted" | "bass" | "treble" | "musicPlaying" | "track">) {
+      const effectivelyMuted = detail.muted || detail.volume === 0;
+      if (speakerHud) {
+        speakerHud.dataset.muted = effectivelyMuted ? "true" : "false";
+        speakerHud.dataset.playing = detail.musicPlaying ? "true" : "false";
+      }
+      if (spkMuteBtn) {
+        spkMuteBtn.setAttribute(
+          "aria-pressed",
+          effectivelyMuted ? "true" : "false"
+        );
+      }
+      if (spkVolLabel) {
+        spkVolLabel.textContent = effectivelyMuted ? "MUTE" : `${detail.volume}%`;
+      }
+      const litCount = effectivelyMuted ? 0 : Math.ceil((detail.volume / 100) * 5);
+      spkBarBtns.forEach((btn, idx) => {
+        btn.classList.toggle("is-lit", idx < litCount);
+      });
+
+      const playGlyph = detail.musicPlaying ? "❚❚" : "▶";
+      if (spkMusicIcon) spkMusicIcon.textContent = playGlyph;
+      if (musicPlayIcon) musicPlayIcon.textContent = playGlyph;
+      if (spkMusicBtn) {
+        spkMusicBtn.setAttribute("aria-pressed", detail.musicPlaying ? "true" : "false");
+      }
+      if (musicToggleBtn) {
+        musicToggleBtn.setAttribute("aria-pressed", detail.musicPlaying ? "true" : "false");
+      }
+      if (musicTrackName) {
+        musicTrackName.textContent = detail.track.name;
+      }
+      if (bassSlider) bassSlider.value = String(detail.bass);
+      if (trebleSlider) trebleSlider.value = String(detail.treble);
+      if (bassValEl) bassValEl.textContent = formatDb(detail.bass);
+      if (trebleValEl) trebleValEl.textContent = formatDb(detail.treble);
+    }
+
+    syncSpeakerHud(getAudioState());
+    onAudioChange((detail) => syncSpeakerHud(detail));
+
+    spkMusicBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
+    spkEqBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = eqDrawer?.dataset.open === "true";
+      setEqDrawerOpen(!isOpen);
+    });
+    eqCloseBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setEqDrawerOpen(false);
+    });
+    eqResetBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resetEq();
+    });
+    musicPrevBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      prevTrack();
+    });
+    musicToggleBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
+    musicNextBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      nextTrack();
+    });
+    bassSlider?.addEventListener("input", () => {
+      setBass(Number(bassSlider.value));
+    });
+    trebleSlider?.addEventListener("input", () => {
+      setTreble(Number(trebleSlider.value));
+    });
+    bassDownBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      adjustBass(-2);
+    });
+    bassUpBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      adjustBass(2);
+    });
+    trebleDownBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      adjustTreble(-2);
+    });
+    trebleUpBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      adjustTreble(2);
+    });
+
+    window.addEventListener("crt-eq-toggle", (ev: Event) => {
+      const detail = (ev as CustomEvent<{ open?: boolean }>).detail;
+      const isOpen = eqDrawer?.dataset.open === "true";
+      setEqDrawerOpen(detail?.open ?? !isOpen);
+    });
+
+    spkMuteBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMute(true);
+    });
+    spkVolDownBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      adjustVolume(-10, true);
+    });
+    spkVolUpBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      adjustVolume(10, true);
+    });
+    spkBarBtns.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const level = Number(btn.dataset.level || "0");
+        setVolume(level, true);
+      });
+    });
 
     function syncPowerHud(isOn: boolean) {
       if (powerHudBtn) {
@@ -177,13 +455,24 @@ export default function WebGL() {
       }
     }
 
-    function setMonitorPower(on: boolean) {
+    function setMonitorPower(on: boolean, silent = false) {
       if (rebootTimer) {
         window.clearTimeout(rebootTimer);
         rebootTimer = undefined;
       }
+      if (!silent) playPowerToggle(on);
       screen.screenRenderEngine.setPower(on);
       syncPowerHud(on);
+      if (!on) {
+        stopMusic();
+        if (youtubeScreen?.isActive()) {
+          window.setTimeout(() => {
+            if (!screen.screenRenderEngine.isPoweredOn()) {
+              youtubeScreen?.stop();
+            }
+          }, 360);
+        }
+      }
     }
 
     function toggleMonitorPower() {
@@ -216,6 +505,13 @@ export default function WebGL() {
       else if (detail.action === "reboot") rebootMonitor();
     });
 
+    const interactiveBezelButtons = [
+      supercomputer.powerBtnMesh,
+      supercomputer.volDownBtnMesh,
+      supercomputer.volUpBtnMesh,
+      supercomputer.muteBtnMesh,
+    ];
+
     canvas.addEventListener(
       "pointermove",
       (event) => {
@@ -231,11 +527,11 @@ export default function WebGL() {
 
           mousedown = { x: event.clientX, y: event.clientY };
         } else if (event.pointerType === "mouse") {
-          // Hover cue on 3D power button
+          // Hover cue on 3D power & speaker volume buttons
           getPointerNdc(event);
           raycaster.setFromCamera(pointerNdc, camera);
-          const hits = raycaster.intersectObject(
-            supercomputer.powerBtnMesh,
+          const hits = raycaster.intersectObjects(
+            interactiveBezelButtons,
             false
           );
           canvas.style.cursor = hits.length > 0 ? "pointer" : "default";
@@ -260,16 +556,25 @@ export default function WebGL() {
           event.clientX - pointerDownPos.x,
           event.clientY - pointerDownPos.y
         );
-        // Clean click (not drag) on 3D bezel power button toggles CRT power
+        // Clean click (not drag) on 3D bezel power or speaker buttons
         if (dist < 8) {
           getPointerNdc(event);
           raycaster.setFromCamera(pointerNdc, camera);
-          const hits = raycaster.intersectObject(
-            supercomputer.powerBtnMesh,
+          const hits = raycaster.intersectObjects(
+            interactiveBezelButtons,
             false
           );
           if (hits.length > 0) {
-            toggleMonitorPower();
+            const hitObj = hits[0].object;
+            if (hitObj === supercomputer.powerBtnMesh) {
+              toggleMonitorPower();
+            } else if (hitObj === supercomputer.volDownBtnMesh) {
+              adjustVolume(-10, true);
+            } else if (hitObj === supercomputer.volUpBtnMesh) {
+              adjustVolume(10, true);
+            } else if (hitObj === supercomputer.muteBtnMesh) {
+              toggleMute(true);
+            }
           }
         }
       }
@@ -327,16 +632,27 @@ export default function WebGL() {
       const opacity = valMap(scroll, [1.2, 1.75], [1, 0]);
       canvas.style.opacity = `${opacity}`;
       canvas.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
-      if (powerHudBtn) {
-        powerHudBtn.style.opacity = `${opacity}`;
-        powerHudBtn.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
+      if (hardwareHud) {
+        hardwareHud.style.opacity = `${opacity}`;
+        hardwareHud.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
+      }
+      if (termScrollHud) {
+        termScrollHud.style.opacity = `${opacity}`;
+        termScrollHud.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
       }
 
+      const powerLevel = screen.screenRenderEngine.getPowerLevel();
+      const audioState = getAudioState();
       screen.tick(deltaTime, elapsedTime);
-      supercomputer.tick(
-        elapsedTime,
-        screen.screenRenderEngine.getPowerLevel()
-      );
+      supercomputer.tick(elapsedTime, powerLevel, {
+        volume: audioState.volume,
+        muted: audioState.muted,
+        activity: audioState.activity,
+        bassEnergy: audioState.bassEnergy,
+        trebleEnergy: audioState.trebleEnergy,
+        streaming: Boolean(youtubeScreen?.isActive()),
+      });
+      youtubeScreen?.tick(camera, supercomputer.group, opacity, powerLevel);
 
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);

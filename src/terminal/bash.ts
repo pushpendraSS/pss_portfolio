@@ -10,11 +10,20 @@ type Cmd = {
   cmd: (self: Cmd, args: string[], options: string[]) => void;
 };
 
-export default function Bash(print: (s: string, md?: boolean) => void) {
+export default function Bash(
+  print: (s: string, md?: boolean) => void,
+  onClear?: () => void
+) {
   const fileSystem = FileSystemBash();
   let path = { p: fileSystem.goHome() };
+  let justCleared = false;
 
-  const getApp = Applications(print, path);
+  const handleClear = () => {
+    onClear?.();
+    justCleared = true;
+  };
+
+  const getApp = Applications(print, path, handleClear);
 
   function splitArgs(a: string[]) {
     const args: string[] = [];
@@ -38,7 +47,7 @@ export default function Bash(print: (s: string, md?: boolean) => void) {
     print(`\n${cmdName}:command not found`);
   }
 
-  function prompt() {
+  function prompt(leadingNewline = true) {
     let out = "";
     for (let i = 0; i < path.p.length; i++) {
       out += path.p[i].name;
@@ -46,10 +55,11 @@ export default function Bash(print: (s: string, md?: boolean) => void) {
     }
     out = out.replace(/^\/home\/user/, "~");
     if (out !== "~") out += " ";
-    print(`\nuser:${out}$`);
+    print(`${leadingNewline ? "\n" : ""}user:${out}$`);
   }
 
   function input(cmd: string) {
+    justCleared = false;
     cmd = cmd.replaceAll(/\s+/g, " ");
     const cmdSplit = cmd.split(" ");
     const cmdName = cmdSplit[0];
@@ -64,8 +74,13 @@ export default function Bash(print: (s: string, md?: boolean) => void) {
       } else cmdNotFound(cmdName);
     }
 
-    prompt();
+    prompt(!justCleared);
   }
 
-  return { input };
+  function clearScreen() {
+    handleClear();
+    prompt(false);
+  }
+
+  return { input, clearScreen };
 }

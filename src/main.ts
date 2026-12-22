@@ -1,6 +1,38 @@
 import "./main.css";
 import WebGL from "./webgl";
 import { initBinaryBackground } from "./binaryBg";
+import { getTheme, onThemeChange, setTheme, toggleTheme, ThemeMode } from "./theme";
+
+// Initialize persisted theme state and wire header toggle button
+const initialTheme = getTheme();
+setTheme(initialTheme);
+
+const themeToggleBtn = document.getElementById("theme-toggle-btn");
+const themeToggleLabel = document.getElementById("theme-toggle-label");
+
+function syncThemeToggleUI(theme: ThemeMode) {
+  const isLight = theme === "light";
+  if (themeToggleBtn) {
+    themeToggleBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
+    themeToggleBtn.setAttribute(
+      "title",
+      isLight ? "Switch to Dark Terminal mode" : "Switch to White Terminal mode"
+    );
+  }
+  if (themeToggleLabel) {
+    themeToggleLabel.textContent = isLight ? "DARK TERM" : "WHITE TERM";
+  }
+}
+
+syncThemeToggleUI(initialTheme);
+onThemeChange(syncThemeToggleUI);
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleTheme();
+  });
+}
 
 initBinaryBackground();
 WebGL();
