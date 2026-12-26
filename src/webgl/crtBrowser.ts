@@ -18,6 +18,45 @@ const CSS_SCALE = 400;
 const SCREEN_W_PX = Math.round(2.08 * CSS_SCALE); // 832px
 const SCREEN_H_PX = Math.round(1.56 * CSS_SCALE); // 624px
 
+const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const EXPLICIT_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+
+function isValidYouTubeId(id: string): boolean {
+  return YOUTUBE_ID_RE.test(id);
+}
+
+/**
+ * Validates and normalizes an externally supplied URL to strictly allow only
+ * http: and https: destinations (blocking javascript:, data:, vbscript:, file:, etc.).
+ */
+function sanitizeHttpUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed || /[\u0000-\u001F\u007F]/.test(trimmed)) return null;
+
+  let candidate = trimmed;
+  if (EXPLICIT_SCHEME_RE.test(trimmed)) {
+    if (!/^https?:\/\//i.test(trimmed)) return null;
+  } else {
+    candidate = `https://${trimmed}`;
+  }
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return null;
+    }
+    if (
+      !parsed.hostname ||
+      (!parsed.hostname.includes(".") && parsed.hostname !== "localhost")
+    ) {
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 export type BrowserTab = "projects" | "youtube" | "web";
 
 export type BrowserCommandDetail =
@@ -46,68 +85,91 @@ type ProjectItem = {
   org: string;
   period: string;
   metrics: string[];
-  summary: string;
+  problem: string;
+  implementation: string;
+  outcome: string;
   tech: string[];
-  url: string;
+  demoUrl?: string;
   repoUrl?: string;
+  enquirySubject?: string;
 };
 
 const PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: "ps-portfolio",
     title: "PS-Linux 3D Supercomputer Portfolio",
-    org: "Personal Project",
+    org: "Open-Source Project",
     period: "2026",
     metrics: ["Three.js + GLSL", "4 CRT Games", "Web Audio EQ"],
-    summary:
-      "Procedural 3D supercomputer mainframe console with custom CRT shaders, UNIX shell, synth music deck with Bass/Treble EQ, arcade games, and in-screen browser.",
+    problem:
+      "Standard static portfolios rarely demonstrate full-stack systems thinking, interactive engineering, and rendering performance in one place.",
+    implementation:
+      "Built a procedural Three.js supercomputer console with custom GLSL CRT shaders, virtual UNIX shell, Light/Dark modes, Web Audio Bass/Treble EQ synth deck, and visibility-aware render scheduling.",
+    outcome:
+      "Live interactive portfolio deployed via automated GitHub Actions CI/CD with mobile-friendly controls and open-source repository.",
     tech: ["TypeScript", "Three.js", "GLSL", "Vite", "Web Audio API"],
-    url: "https://github.com/pushpendraSS/pss_portfolio",
+    demoUrl: "https://pushpendrass.github.io/pss_portfolio/",
     repoUrl: "https://github.com/pushpendraSS/pss_portfolio",
   },
   {
     id: "buddy-loan",
-    title: "Buddy Loan — High-Scale Fintech Platform",
+    title: "High-Scale Lending API Revamp & AWS → GCP Migration",
     org: "Buddy Loan · Associate Technical Manager",
-    period: "2025 – Present",
+    period: "Feb 2025 – Present",
     metrics: ["100k+ Daily APIs", "4Cr+ Users", "-40–50% Latency", "-30–40% Infra Cost"],
-    summary:
-      "Led core architecture revamp, Core PHP to Slim framework migration, AWS → GCP cloud migration, DB partitioning, and offline credit bureau report generation.",
+    problem:
+      "Legacy Core PHP services supporting 100k+ daily API requests and a 4Cr+ user base faced high latency, rising cloud costs, and maintainability limits.",
+    implementation:
+      "Migrated legacy Core PHP to Slim framework, added Redis caching, MySQL schema optimization, partitioning, log purging, offline bureau reporting, and executed AWS → GCP migration.",
+    outcome:
+      "Improved API latency by ~40–50% and reduced infrastructure costs by ~30–40% while mentoring 2–3 engineers.",
     tech: ["PHP (Slim)", "Node.js", "MySQL", "Redis", "GCP", "AWS"],
-    url: "https://www.buddyloan.com/",
+    enquirySubject: "Case Study Walkthrough: High-Scale Lending API Revamp",
   },
   {
     id: "banksathi",
-    title: "BankSathi — Multi-Bank Lending & Payout APIs",
+    title: "Multi-Bank Lending, Credit & Payout API Platform",
     org: "BankSathi · Sr. Software Developer",
-    period: "2022 – 2025",
+    period: "Nov 2022 – Jan 2025",
     metrics: ["100k+ Daily APIs", "20–30L Users", "+40% Engagement"],
-    summary:
-      "Built secure fintech APIs integrating Axis, SBI, Kotak, and SCB for lending, credit checks, OTP authentication, payouts, and event-driven notifications.",
+    problem:
+      "Needed secure, reliable multi-bank integrations for lending, credit checks, OTP auth, and payouts under high daily traffic.",
+    implementation:
+      "Engineered Node.js/Express REST APIs integrating Axis, SBI, Kotak, and SCB with Redis caching, query tuning, event-driven notifications, and React/Next.js frontend flows.",
+    outcome:
+      "Handled 100k+ daily requests for 20–30L users and lifted user engagement by 40% via event-driven notifications.",
     tech: ["Node.js", "Express.js", "React.js", "Next.js", "Redis", "MySQL"],
-    url: "https://www.banksathi.com/",
+    enquirySubject: "Case Study Walkthrough: Multi-Bank Fintech Integrations",
   },
   {
     id: "byjus-btc",
-    title: "BYJU'S Tuition Centre (BTC) Locator & Registration",
+    title: "Tuition Centre Locator & Registration Platform",
     org: "BYJU'S · Software Engineer",
-    period: "2021 – 2022",
-    metrics: ["High-Traffic APIs", "Geo Centre Locator"],
-    summary:
-      "Migrated legacy systems to Laravel + React and deployed high-scale student registration modules with location-based tuition centre discovery.",
+    period: "Dec 2021 – Nov 2022",
+    metrics: ["Laravel + React", "Geo Centre Locator"],
+    problem:
+      "Legacy registration systems struggled during high-traffic admissions and lacked integrated location-based centre discovery for Byju's BTC.",
+    implementation:
+      "Migrated legacy modules to Laravel + React.js with scalable REST APIs and geo-location centre locator services.",
+    outcome:
+      "Deployed a scalable production info, centre-locator, and registration platform for Byju's Tuition Centre.",
     tech: ["Laravel", "React.js", "PHP", "JavaScript", "Location Services"],
-    url: "https://byjus.com/btc/",
+    enquirySubject: "Case Study Walkthrough: Laravel + React Registration Platform",
   },
   {
     id: "siliconindia",
-    title: "Siliconindia — High-Performance CMS & Monitoring",
+    title: "High-Performance CMS & Monitoring Suite",
     org: "Siliconindia · Software Developer",
-    period: "2019 – 2021",
+    period: "Jun 2019 – Nov 2021",
     metrics: ["10+ Projects", "36+ Deployments", "~90% Faster"],
-    summary:
-      "Architected custom CMS platforms and real-time monitoring tools while cutting page and query latency by ~90% across production sites.",
+    problem:
+      "Multiple content portals needed custom CMS workflows, operational monitoring, and major frontend/backend speed improvements.",
+    implementation:
+      "Built custom PHP/CodeIgniter/WordPress CMS systems, monitoring tools, and end-to-end query & asset optimizations.",
+    outcome:
+      "Delivered 10+ end-to-end projects across 36+ deployments with ~90% performance improvement.",
     tech: ["PHP", "CodeIgniter", "WordPress", "MySQL", "JavaScript"],
-    url: "https://www.siliconindia.com/",
+    enquirySubject: "Case Study Walkthrough: CMS & Performance Optimization",
   },
 ];
 
@@ -366,10 +428,14 @@ export function createCrtBrowser(
 
   const projHero = document.createElement("div");
   projHero.className = "crt-page-hero";
-  projHero.innerHTML = `
-    <div class="crt-page-kicker">// PS-NET :: FEATURED PRODUCTION PROJECTS</div>
-    <div class="crt-page-sub">Scroll to explore Pushpender's production systems &amp; open live previews or repos.</div>
-  `;
+  const projKicker = document.createElement("div");
+  projKicker.className = "crt-page-kicker";
+  projKicker.textContent = "// PS-NET :: FEATURED PRODUCTION PROJECTS";
+  const projSub = document.createElement("div");
+  projSub.className = "crt-page-sub";
+  projSub.textContent =
+    "Scroll to explore Pushpender's production systems & open live previews or repos.";
+  projHero.append(projKicker, projSub);
   projectsView.appendChild(projHero);
 
   const projGrid = document.createElement("div");
@@ -381,12 +447,15 @@ export function createCrtBrowser(
 
     const head = document.createElement("div");
     head.className = "crt-proj-head";
-    head.innerHTML = `
-      <div>
-        <h3 class="crt-proj-title">${proj.title}</h3>
-        <div class="crt-proj-org">${proj.org} · ${proj.period}</div>
-      </div>
-    `;
+    const headInner = document.createElement("div");
+    const titleEl = document.createElement("h3");
+    titleEl.className = "crt-proj-title";
+    titleEl.textContent = proj.title;
+    const orgEl = document.createElement("div");
+    orgEl.className = "crt-proj-org";
+    orgEl.textContent = `${proj.org} · ${proj.period}`;
+    headInner.append(titleEl, orgEl);
+    head.appendChild(headInner);
 
     const metricsRow = document.createElement("div");
     metricsRow.className = "crt-proj-metrics";
@@ -397,9 +466,21 @@ export function createCrtBrowser(
       metricsRow.appendChild(pill);
     }
 
-    const desc = document.createElement("p");
-    desc.className = "crt-proj-desc";
-    desc.textContent = proj.summary;
+    const pioList = document.createElement("div");
+    pioList.className = "crt-proj-pio";
+    const pioEntries: [string, string][] = [
+      ["PROBLEM", proj.problem],
+      ["BUILD", proj.implementation],
+      ["OUTCOME", proj.outcome],
+    ];
+    for (const [label, body] of pioEntries) {
+      const row = document.createElement("div");
+      row.className = "crt-proj-desc";
+      const keySpan = document.createElement("strong");
+      keySpan.textContent = `${label}: `;
+      row.append(keySpan, document.createTextNode(body));
+      pioList.appendChild(row);
+    }
 
     const techRow = document.createElement("div");
     techRow.className = "crt-proj-tech";
@@ -412,25 +493,40 @@ export function createCrtBrowser(
     const actions = document.createElement("div");
     actions.className = "crt-proj-actions";
 
-    const previewBtn = document.createElement("button");
-    previewBtn.type = "button";
-    previewBtn.className = "crt-yt-chip crt-proj-btn";
-    previewBtn.textContent = "OPEN IN CRT";
-    previewBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openUrl(proj.url, proj.title);
-    });
+    const safeDemoUrl = proj.demoUrl ? sanitizeHttpUrl(proj.demoUrl) : null;
+    const safeRepoUrl = proj.repoUrl ? sanitizeHttpUrl(proj.repoUrl) : null;
 
-    const extLink = document.createElement("a");
-    extLink.className = "crt-yt-chip crt-proj-btn";
-    extLink.href = proj.url;
-    extLink.target = "_blank";
-    extLink.rel = "noopener noreferrer";
-    extLink.textContent = "OPEN NEW TAB ↗";
+    if (safeRepoUrl) {
+      const repoLink = document.createElement("a");
+      repoLink.className = "crt-yt-chip crt-proj-btn";
+      repoLink.href = safeRepoUrl;
+      repoLink.target = "_blank";
+      repoLink.rel = "noopener noreferrer";
+      repoLink.textContent = "GITHUB REPO ↗";
+      actions.appendChild(repoLink);
+    }
 
-    actions.append(previewBtn, extLink);
+    if (safeDemoUrl) {
+      const demoLink = document.createElement("a");
+      demoLink.className = "crt-yt-chip crt-proj-btn";
+      demoLink.href = safeDemoUrl;
+      demoLink.target = "_blank";
+      demoLink.rel = "noopener noreferrer";
+      demoLink.textContent = "LIVE DEMO ↗";
+      actions.appendChild(demoLink);
+    }
 
-    card.append(head, metricsRow, desc, techRow, actions);
+    if (proj.enquirySubject) {
+      const reqLink = document.createElement("a");
+      reqLink.className = "crt-yt-chip crt-proj-btn";
+      reqLink.href = `mailto:pshekhavat95@gmail.com?subject=${encodeURIComponent(
+        proj.enquirySubject
+      )}`;
+      reqLink.textContent = "REQUEST CASE STUDY ↗";
+      actions.appendChild(reqLink);
+    }
+
+    card.append(head, metricsRow, pioList, techRow, actions);
     projGrid.appendChild(card);
   }
   projectsView.appendChild(projGrid);
@@ -564,6 +660,10 @@ export function createCrtBrowser(
   webIframe.className = "crt-web-iframe";
   webIframe.title = "CRT Web Browser Viewport";
   webIframe.referrerPolicy = "no-referrer";
+  webIframe.setAttribute(
+    "sandbox",
+    "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+  );
 
   webView.append(webBanner, webIframe);
 
@@ -604,7 +704,7 @@ export function createCrtBrowser(
   }
 
   function renderYouTubeFeed() {
-    feedGrid.innerHTML = "";
+    feedGrid.replaceChildren();
     const allItems = [...customFeedItems, ...YOUTUBE_FEED];
     const q = searchQuery.trim().toLowerCase();
 
@@ -624,10 +724,15 @@ export function createCrtBrowser(
       const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
         searchQuery
       )}`;
-      empty.innerHTML = `
-        <div>No matching videos in local CRT feed for "${searchQuery}".</div>
-        <div style="margin-top:8px;">Paste any YouTube URL/ID above to stream directly, or:</div>
-      `;
+
+      const msgLine = document.createElement("div");
+      msgLine.textContent = `No matching videos in local CRT feed for "${searchQuery}".`;
+
+      const hintLine = document.createElement("div");
+      hintLine.style.marginTop = "8px";
+      hintLine.textContent =
+        "Paste any YouTube URL/ID above to stream directly, or:";
+
       const searchLink = document.createElement("a");
       searchLink.className = "crt-yt-chip";
       searchLink.href = ytSearchUrl;
@@ -635,12 +740,14 @@ export function createCrtBrowser(
       searchLink.rel = "noopener noreferrer";
       searchLink.textContent = `SEARCH "${searchQuery.toUpperCase()}" ON YOUTUBE ↗`;
       searchLink.style.marginTop = "8px";
-      empty.appendChild(searchLink);
+
+      empty.append(msgLine, hintLine, searchLink);
       feedGrid.appendChild(empty);
       return;
     }
 
     for (const item of filtered) {
+      if (!isValidYouTubeId(item.videoId)) continue;
       const card = document.createElement("button");
       card.type = "button";
       card.className = "crt-tube-card";
@@ -650,7 +757,9 @@ export function createCrtBrowser(
       thumbWrap.className = "crt-tube-thumb-wrap";
       const img = document.createElement("img");
       img.className = "crt-tube-thumb";
-      img.src = `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
+      img.src = `https://i.ytimg.com/vi/${encodeURIComponent(
+        item.videoId
+      )}/hqdefault.jpg`;
       img.alt = item.title;
       img.loading = "lazy";
       const badge = document.createElement("span");
@@ -685,7 +794,7 @@ export function createCrtBrowser(
     try {
       ytIframe.contentWindow.postMessage(
         JSON.stringify({ event: "command", func, args }),
-        "*"
+        "https://www.youtube.com"
       );
     } catch {
       // Ignore cross-origin readiness timing
@@ -722,6 +831,7 @@ export function createCrtBrowser(
     startSeconds?: number,
     label?: string
   ) {
+    if (!isValidYouTubeId(videoId)) return;
     currentVideoId = videoId;
     const state = getAudioState();
     const params = new URLSearchParams({
@@ -826,18 +936,27 @@ export function createCrtBrowser(
       return;
     }
 
-    const normalized = /^https?:\/\//i.test(trimmed)
-      ? trimmed
-      : `https://${trimmed}`;
+    const safeUrl = sanitizeHttpUrl(trimmed);
+    if (!safeUrl) {
+      addrInput.classList.add("is-invalid");
+      window.setTimeout(() => addrInput.classList.remove("is-invalid"), 800);
+      if (active && currentTab === "web") {
+        webBannerText.textContent =
+          "Blocked invalid or unsupported URL (only http:// and https:// links are allowed).";
+        webIframe.src = "about:blank";
+        webOpenExtBtn.removeAttribute("href");
+      }
+      return;
+    }
 
     showShell();
     setActiveTab("web");
-    addrInput.value = normalized;
-    webOpenExtBtn.href = normalized;
+    addrInput.value = safeUrl;
+    webOpenExtBtn.href = safeUrl;
     webBannerText.textContent = title
       ? `${title} — if site blocks iframe embed, click Open New Tab ↗`
       : "External web preview — if site blocks iframe embed, click Open New Tab ↗";
-    webIframe.src = normalized;
+    webIframe.src = safeUrl;
   }
 
   function close() {

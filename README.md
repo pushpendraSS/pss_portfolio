@@ -1,8 +1,8 @@
-# Pushpender Singh Shekhavat — 3D Supercomputer Terminal Portfolio
+# pss-portfolio — Pushpender Singh Shekhavat
 
-An interactive 3D supercomputer mainframe portfolio powered by **TypeScript**, **Three.js**, custom **GLSL CRT shaders**, and an in-browser UNIX-style shell (**PS-Linux 1.0 LTS / PSSH**).
+An interactive 3D supercomputer mainframe portfolio (**`pss-portfolio`**) powered by **TypeScript**, **Three.js**, custom **GLSL CRT shaders**, **Web Audio API**, and an in-browser UNIX-style shell (**PS-Linux 1.0 LTS / PSSH**).
 
-Visitors land directly on a live, glowing CRT terminal mounted inside a procedurally built 3D supercomputer console—complete with spinning tape reels, animated telemetry LEDs, throughput bars, and a working power switch—before scrolling smoothly into a full mainframe-themed engineering portfolio.
+Visitors land directly on a live, glowing CRT terminal mounted inside a procedurally built 3D supercomputer console—complete with Dark & White Terminal themes, stereo speakers with Bass/Treble EQ and synth music, built-in CRT arcade games, an in-screen browser for projects and YouTube, and a full mainframe-themed engineering portfolio.
 
 ---
 
@@ -33,7 +33,7 @@ Visitors land directly on a live, glowing CRT terminal mounted inside a procedur
 
 ## Terminal Commands
 
-Click the CRT screen (or start typing) to interact with **PSSH**. Use `↑` and `↓` arrow keys to scroll terminal output.
+Click the CRT screen (or use the mobile `>_ CONSOLE` sheet) to interact with **PSSH**. Use `↑` and `↓` to recall cached commands, and `Shift+↑`/`Shift+↓`, `PageUp`/`PageDown`, `Shift+Scroll`, or the `TERM ▲/▼` buttons to scroll output.
 
 | Command | Aliases | Description |
 | :--- | :--- | :--- |
@@ -43,6 +43,16 @@ Click the CRT screen (or start typing) to interact with **PSSH**. Use `↑` and 
 | `pwd` | — | Print current working directory |
 | `show <file>` | `cat` | Render a Markdown (`.md`) file on the CRT screen |
 | `show -all` | `show -a`, `cat -all` | Render all portfolio sections (`about`, `experience`, `skills`, `education`, `contact`) in sequence |
+| `clear` | `cls` | Clear the terminal window (or press `Ctrl+L`) |
+| `history` | — | View or clear (`history -c`) cached terminal commands |
+| `browser [url]` | `open`, `browse` | Open the in-screen CRT browser (Projects hub, YouTube, or URLs) |
+| `projects` | — | Open the scrollable Projects showcase inside the CRT browser |
+| `youtube [url\|preset]` | `yt` | Open the scrollable YouTube feed or stream a video/preset on the CRT |
+| `games` | `play` | List or launch built-in CRT arcade games (`snake`, `bricks`, `pong`, `invaders`) |
+| `music [track\|stop]` | `radio`, `bgm` | Control the built-in 4-track synth music player |
+| `vol [0-100\|+\|-\|mute]` | `volume`, `mute` | Adjust stereo speaker volume or mute |
+| `bass` / `treble` / `eq` | — | Tune Bass/Treble EQ (`-12dB` to `+12dB`) or toggle the audio deck |
+| `theme [light\|dark]` | — | Switch between White Terminal (light) and Dark Phosphor mode |
 | `echo <text>` | — | Print text to the terminal |
 | `mkdir <name>` | — | Create a directory in the virtual filesystem |
 | `touch <name>` | — | Create an empty file in the virtual filesystem |
@@ -50,7 +60,7 @@ Click the CRT screen (or start typing) to interact with **PSSH**. Use `↑` and 
 | `poweroff` | `shutdown` | Power down the 3D CRT monitor |
 | `reboot` | — | Cycle the 3D CRT monitor power off and back on |
 
-> **Tip:** Try running `show -all`, `cd ~/experience` (then `ls`), or `reboot` right on the terminal.
+> **Tip:** Try running `projects`, `youtube`, `snake`, `music`, or `theme light` right on the terminal.
 
 ---
 
@@ -122,6 +132,7 @@ Running `npm run build` outputs a static production bundle to `dist/` that can b
 
 ---
 
-## License
+## License & Attribution
 
-Licensed under the **MIT License** — see [LICENSE.MD](./LICENSE.MD) for details.
+- Licensed under the **MIT License** — see [LICENSE.MD](./LICENSE.MD) for the full license text and original copyright notice.
+- Built upon the open-source MIT-licensed retro computer terminal template by [Edward Hinrichsen](https://github.com/edhinrichsen/retro-computer-website), extended with a procedural 3D supercomputer mainframe, Dark/White Terminal modes, Web Audio synth/EQ deck, CRT arcade games, and in-screen browser. Third-party fonts, textures, and libraries remain the property of their respective authors.

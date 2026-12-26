@@ -9,16 +9,10 @@ import { ThemeMode } from "../../theme";
 
 export default function Screen(
   assists: Assists,
-  renderer: THREE.WebGLRenderer
+  renderer: THREE.WebGLRenderer,
+  isMobile = false
 ) {
   const sceneRTT = new THREE.Scene();
-
-  // Geometry
-  const backGround = new THREE.Mesh(
-    new THREE.PlaneGeometry(1, 1, 1, 1),
-    new THREE.MeshBasicMaterial({ color: "red" })
-  );
-  backGround.position.set(0.5, -0.5, -0.01);
 
   let coderScene: CoderSceneHandle | undefined;
   const screenTextEngine = ScreenTextEngine(
@@ -35,7 +29,12 @@ export default function Screen(
   coderScene = CoderScene(screenTextEngine.rootGroup);
   const gameEngine = GameEngine(sceneRTT, screenTextEngine.rootGroup);
 
-  const screenRenderEngine = ScreenRenderEngine(assists, renderer, sceneRTT);
+  const screenRenderEngine = ScreenRenderEngine(
+    assists,
+    renderer,
+    sceneRTT,
+    isMobile
+  );
 
   Terminal(screenTextEngine);
 
@@ -46,15 +45,39 @@ export default function Screen(
     screenRenderEngine.setTheme(theme);
   };
 
-  const tick = (deltaTime: number, elapsedTime: number) => {
-    if (gameEngine.isActive()) {
-      gameEngine.tick(deltaTime, elapsedTime);
-    } else {
-      coderScene?.tick(deltaTime, elapsedTime);
-      screenTextEngine.tick(deltaTime, elapsedTime);
+  const tick = (
+    deltaTime: number,
+    elapsedTime: number,
+    occludedByOverlay = false
+  ) => {
+    const isPoweredOff =
+      !screenRenderEngine.isPoweredOn() &&
+      screenRenderEngine.getPowerLevel() <= 0.002;
+
+    if (!occludedByOverlay && !isPoweredOff) {
+      if (gameEngine.isActive()) {
+        gameEngine.tick(deltaTime, elapsedTime);
+      } else {
+        if (coderScene?.group.visible) {
+          coderScene.tick(deltaTime, elapsedTime);
+        }
+        screenTextEngine.tick(deltaTime, elapsedTime);
+      }
     }
-    screenRenderEngine.tick(deltaTime, elapsedTime);
+    screenRenderEngine.tick(deltaTime, elapsedTime, occludedByOverlay);
   };
 
-  return { tick, screenRenderEngine, screenTextEngine, gameEngine, setTheme };
+  const dispose = () => {
+    coderScene?.dispose();
+    screenRenderEngine.dispose();
+  };
+
+  return {
+    tick,
+    screenRenderEngine,
+    screenTextEngine,
+    gameEngine,
+    setTheme,
+    dispose,
+  };
 }

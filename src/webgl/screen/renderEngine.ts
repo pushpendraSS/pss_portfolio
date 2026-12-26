@@ -14,17 +14,24 @@ import { getTheme, ThemeMode } from "../../theme";
 export default function ScreenRenderEngine(
   assists: Assists,
   renderer: THREE.WebGLRenderer,
-  sceneRTT: THREE.Scene
+  sceneRTT: THREE.Scene,
+  isMobile = false
 ) {
-  const resolution = 512 + 64;
+  // Adaptive offscreen CRT resolution cuts mobile GPU fill-rate by ~40% with crisp readability
+  const resolution = isMobile ? 448 : 512 + 64;
 
   const cameraRTT = new THREE.OrthographicCamera(-0.1, 1.496, 0.1, -1.1, 1, 3);
   sceneRTT.add(cameraRTT);
   cameraRTT.position.set(0, 0, 1);
 
-  const rtTexture = new THREE.WebGLRenderTarget(resolution * 1.33, resolution, {
-    format: THREE.RGBFormat,
-  });
+  const rtTexture = new THREE.WebGLRenderTarget(
+    Math.round(resolution * 1.33),
+    resolution,
+    {
+      format: THREE.RGBFormat,
+      stencilBuffer: false,
+    }
+  );
 
   const composer = new EffectComposer(renderer, rtTexture);
   composer.renderToScreen = false;
@@ -63,9 +70,16 @@ export default function ScreenRenderEngine(
   const getPowerLevel = () => powerLevel;
 
   let uProgress = 1.2;
-  const tick = (deltaTime: number, elapsedTime: number) => {
+  let offGlassSettled = false;
+
+  const tick = (
+    deltaTime: number,
+    elapsedTime: number,
+    occludedByOverlay = false
+  ) => {
     // Animate CRT power level smoothly (snappy turn-off, authentic warm-up turn-on)
     if (powerLevel !== powerTarget) {
+      offGlassSettled = false;
       const rate = powerTarget > powerLevel ? 1.35 : 2.1;
       const step = deltaTime * rate;
       if (powerLevel < powerTarget) {
@@ -76,6 +90,7 @@ export default function ScreenRenderEngine(
     }
 
     if (lightLevel !== lightTarget) {
+      offGlassSettled = false;
       const step = deltaTime * 4.5;
       if (lightLevel < lightTarget) {
         lightLevel = Math.min(lightTarget, lightLevel + step);
@@ -84,10 +99,24 @@ export default function ScreenRenderEngine(
       }
     }
 
+    // Skip expensive offscreen CRT passes when screen is completely powered off or occluded by the 3D CRT browser
+    const isFullyOff = powerLevel <= 0.002 && powerTarget === 0;
+    if (occludedByOverlay && powerLevel >= 0.995 && lightLevel === lightTarget) {
+      return;
+    }
+
     shaderToScreen.shader.uniforms.uTime.value = elapsedTime;
     shaderToScreen.shader.uniforms.uProgress.value = uProgress;
     shaderToScreen.shader.uniforms.uPower.value = powerLevel;
     shaderToScreen.shader.uniforms.uLightMode.value = lightLevel;
+
+    if (isFullyOff) {
+      if (!offGlassSettled) {
+        shaderToScreen.render(renderer);
+        offGlassSettled = true;
+      }
+      return;
+    }
 
     shaderToScreen.render(renderer);
 
@@ -156,6 +185,14 @@ export default function ScreenRenderEngine(
 
   setTheme(getTheme());
 
+  const dispose = () => {
+    rtTexture.dispose();
+    bloomPass.dispose();
+    lag.dispose();
+    shaderToScreen.dispose();
+    material.dispose();
+  };
+
   return {
     tick,
     material,
@@ -164,5 +201,8 @@ export default function ScreenRenderEngine(
     isPoweredOn,
     getPowerLevel,
     setTheme,
+    isTransitioning: () =>
+      powerLevel !== powerTarget || lightLevel !== lightTarget,
+    dispose,
   };
 }

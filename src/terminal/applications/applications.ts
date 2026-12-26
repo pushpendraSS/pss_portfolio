@@ -25,10 +25,9 @@ export default function Applications(
   const help = (args: string[], options: string[]) => {
     let helpStr: string = helpMD;
     Object.entries(apps).forEach((entry) => {
-      const [key, value] = entry;
+      const [_key, value] = entry;
       helpStr += `### ${value.docs.name} - ${value.docs.short}\n`;
     });
-    console.log(helpStr);
     print(helpStr, true);
   };
   const poweroff = {

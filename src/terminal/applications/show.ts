@@ -25,7 +25,15 @@ export default function show(
       const files = fileSystem.goHome().at(-1);
       if (!files || !("children" in files)) return;
 
-      const order = ["about", "experience", "skills", "education", "contact"];
+      const order = [
+        "about",
+        "services",
+        "projects",
+        "experience",
+        "skills",
+        "education",
+        "contact",
+      ];
       const orderedChildren = [...files.children].sort((a, b) => {
         const ia = order.indexOf(a.name);
         const ib = order.indexOf(b.name);

@@ -833,6 +833,275 @@ li b {
   font-weight: 600;
 }
 
+/* Core Stack Bar & Profile CTAs */
+.core-stack-block {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.core-stack-label {
+  padding: 0 24px;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+  text-align: left;
+}
+
+.profile-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 24px 4px;
+  justify-content: flex-start;
+}
+
+.btn-primary {
+  background-color: var(--phosphor);
+  color: #030a06;
+  border-color: var(--phosphor);
+  box-shadow: var(--glow);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background-color: var(--cyan);
+  border-color: var(--cyan);
+  color: #030a06;
+}
+
+html[data-theme="light"] .btn-primary {
+  background-color: var(--phosphor);
+  color: #ffffff;
+  border-color: var(--phosphor);
+}
+
+html[data-theme="light"] .btn-primary:hover {
+  background-color: var(--cyan);
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+/* Services Offerings Grid */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  text-align: left;
+}
+
+.service-card {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.service-card-wide {
+  grid-column: 1 / -1;
+}
+
+.service-card h2 {
+  display: block;
+  text-align: left;
+  padding: 0 22px;
+  margin-top: 4px;
+}
+
+.service-card p {
+  padding: 6px 22px 8px;
+  font-size: 0.92rem;
+}
+
+.service-card .skills {
+  padding: 6px 22px 10px;
+  margin-top: auto;
+}
+
+.service-footer {
+  padding: 10px 22px 2px;
+  border-top: 1px dashed var(--border);
+}
+
+.service-link {
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.service-link:hover {
+  color: var(--phosphor);
+}
+
+/* Structured Project Case Studies (Problem / Implementation / Outcome) */
+.case-studies {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  text-align: left;
+}
+
+.case-card {
+  margin-bottom: 0;
+}
+
+.case-card h2,
+.case-card h3 {
+  display: block;
+  text-align: left;
+  padding: 0 24px;
+}
+
+.case-pio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 24px 6px;
+}
+
+.pio-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 12px;
+  background: rgba(51, 255, 102, 0.04);
+  border-left: 2px solid var(--border-strong);
+}
+
+html[data-theme="light"] .pio-row {
+  background: rgba(11, 122, 62, 0.045);
+}
+
+.pio-row dt {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.pio-row dd {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--text-main);
+}
+
+.pio-row dd b {
+  color: var(--phosphor);
+  font-weight: 600;
+}
+
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 24px 4px;
+}
+
+.case-note {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.projects-more {
+  margin-top: 24px;
+  text-align: center;
+}
+
+/* Contact Conversion & Accessible Direct Channel Grid */
+.contact-lead {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.contact-links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px 24px 12px;
+  text-align: left;
+}
+
+.contact-links-grid a {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  background: rgba(51, 255, 102, 0.05);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.contact-links-grid a:hover {
+  border-color: var(--phosphor);
+  background: rgba(51, 255, 102, 0.12);
+  text-shadow: none;
+}
+
+html[data-theme="light"] .contact-links-grid a {
+  background: rgba(11, 122, 62, 0.045);
+}
+
+html[data-theme="light"] .contact-links-grid a:hover {
+  background: rgba(11, 122, 62, 0.1);
+}
+
+.cl-key {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+}
+
+.cl-val {
+  font-size: 0.86rem;
+  color: var(--text-main);
+  word-break: break-word;
+}
+
+/* Skip-to-content link for keyboard navigation */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 30;
+  padding: 10px 16px;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  background: var(--phosphor);
+  color: #030a06;
+  border: 1px solid var(--phosphor);
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+  color: #030a06;
+}
+
+html[data-theme="light"] .skip-link,
+html[data-theme="light"] .skip-link:focus {
+  color: #ffffff;
+}
+
+/* Accessible keyboard focus indicators */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 /* Metrics Grid */
 .metrics {
   display: grid;
@@ -1816,12 +2085,29 @@ html[data-theme="light"] .crt-yt-scanlines {
   border: 1px solid rgba(255, 176, 0, 0.35);
 }
 
+.crt-proj-pio {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
 .crt-proj-desc {
   margin: 0;
   padding: 0;
   font-size: 11.5px;
   line-height: 1.5;
   color: #c5f3d6;
+}
+
+.crt-proj-desc strong {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #00e5ff;
+}
+
+html[data-theme="light"] .crt-proj-desc strong {
+  color: #007799;
 }
 
 .crt-proj-tech {
@@ -2611,9 +2897,41 @@ html[data-theme="light"] .gpad-fire {
     padding: 4px 9px;
   }
   .skills-matrix,
-  .edu-list {
+  .edu-list,
+  .services-grid,
+  .contact-links-grid {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+  .service-card-wide {
+    grid-column: auto;
+  }
+  .pio-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 8px 10px;
+  }
+  .core-stack-label,
+  .profile-ctas,
+  .case-card h2,
+  .case-card h3,
+  .case-pio,
+  .case-actions,
+  .service-card h2,
+  .service-card p,
+  .service-card .skills,
+  .service-footer,
+  .contact-links-grid {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .profile-ctas .btn,
+  .case-actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+  .contact-actions .btn {
+    min-height: 44px;
   }
   .crt-tube-grid {
     grid-template-columns: 1fr;

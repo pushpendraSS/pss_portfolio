@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import DeltaTime from "../DeltaTime";
+import DeltaTime, { resetDeltaTime } from "../DeltaTime";
 import Screen from "./screen/";
 import Stats from "stats.js";
 import { loadAssists } from "./loader";
@@ -12,6 +12,8 @@ import {
   adjustTreble,
   adjustVolume,
   AudioChangeDetail,
+  AudioFrameTelemetry,
+  fillAudioTelemetry,
   getAudioState,
   nextTrack,
   onAudioChange,
@@ -67,7 +69,17 @@ export default function WebGL() {
 
     // Canvas
     const canvas = document.querySelector("canvas.webgl") as HTMLCanvasElement;
-    if (!canvas) console.error("no canvas");
+    if (!canvas) {
+      console.error("no canvas");
+      return;
+    }
+
+    const isMobile = window.matchMedia(
+      "(max-width: 860px), (pointer: coarse)"
+    ).matches;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
     const sizes = {
       width: document.documentElement.clientWidth,
@@ -132,25 +144,34 @@ export default function WebGL() {
     }
     const computerParallax = { x: 0, y: 0 };
 
-    // Raycaster for 3D Monitor Power Button interaction
+    // Raycaster for 3D Monitor Power & Speaker Buttons (cached canvas rect avoids forced reflow)
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
+    let canvasRect = canvas.getBoundingClientRect();
 
     function getPointerNdc(event: PointerEvent) {
-      const rect = canvas.getBoundingClientRect();
-      pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      pointerNdc.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      pointerNdc.x =
+        ((event.clientX - canvasRect.left) / Math.max(1, canvasRect.width)) *
+          2 -
+        1;
+      pointerNdc.y =
+        -((event.clientY - canvasRect.top) / Math.max(1, canvasRect.height)) *
+          2 +
+        1;
     }
 
     // Renderer (alpha: true lets #binary-bg animate behind the 3D supercomputer)
+    const maxPixelRatio = isMobile ? 1.5 : 2;
     const renderer = new THREE.WebGLRenderer({
       canvas: canvas,
       alpha: true,
       antialias: true,
+      stencil: false,
+      powerPreference: isMobile ? "default" : "high-performance",
     });
     renderer.setClearColor(0x000000, 0);
     renderer.setSize(sizes.width, sizes.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
     renderer.outputEncoding = THREE.sRGBEncoding;
 
     let crtBrowser: ReturnType<typeof createCrtBrowser> | undefined;
@@ -159,27 +180,29 @@ export default function WebGL() {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, maxPixelRatio)
+      );
+      canvasRect = canvas.getBoundingClientRect();
       crtBrowser?.resize(width, height);
     }
 
-    window.addEventListener(
-      "resize",
-      () => {
-        viewHeight = document.documentElement.clientHeight;
-        sizes.width = document.documentElement.clientWidth;
-        sizes.height = window.innerHeight;
-        updateCanvasSize(sizes.width, sizes.height);
-        sizes.portraitOffset = valMap(
-          sizes.height / sizes.width,
-          [0.75, 1.85],
-          [0, 1.85]
-        );
-      },
-      { passive: true }
-    );
+    const onResize = () => {
+      viewHeight = document.documentElement.clientHeight;
+      sizes.width = document.documentElement.clientWidth;
+      sizes.height = window.innerHeight;
+      updateCanvasSize(sizes.width, sizes.height);
+      sizes.portraitOffset = valMap(
+        sizes.height / sizes.width,
+        [0.75, 1.85],
+        [0, 1.85]
+      );
+      requestFrame();
+    };
+    window.addEventListener("resize", onResize, { passive: true });
 
     // Interactive CRT Screen Engine + Terminal
-    const screen = Screen(assists, renderer);
+    const screen = Screen(assists, renderer, isMobile);
 
     // Build Procedural 3D Supercomputer Mainframe Terminal
     const supercomputer = buildSupercomputer(
@@ -247,7 +270,10 @@ export default function WebGL() {
     }
 
     applySceneTheme(getTheme());
-    onThemeChange(applySceneTheme);
+    const unsubSceneTheme = onThemeChange((theme) => {
+      applySceneTheme(theme);
+      requestFrame(20);
+    });
 
     // Sync Power + Stereo Speaker + Mobile Command & Gamepad HUD controls
     const hardwareHud = document.getElementById("crt-hardware-hud");
@@ -504,7 +530,10 @@ export default function WebGL() {
     }
 
     syncSpeakerHud(getAudioState());
-    onAudioChange((detail) => syncSpeakerHud(detail));
+    const unsubAudioHud = onAudioChange((detail) => {
+      syncSpeakerHud(detail);
+      requestFrame(6);
+    });
 
     eqVolSlider?.addEventListener("input", () => {
       setVolume(Number(eqVolSlider.value), false);
@@ -614,6 +643,7 @@ export default function WebGL() {
       if (!silent) playPowerToggle(on);
       screen.screenRenderEngine.setPower(on);
       syncPowerHud(on);
+      requestFrame(45);
       if (!on) {
         stopMusic();
         if (crtBrowser?.isActive()) {
@@ -741,9 +771,151 @@ export default function WebGL() {
       { passive: true }
     );
 
-    // Animate
+    // Animate — Visibility-aware, viewport-observed, single-RAF render loop
     const clock = new THREE.Clock();
+    const lookAtTarget = new Vector3(0, 0, 0);
+    const audioTelemetry: AudioFrameTelemetry = {
+      volume: 70,
+      muted: false,
+      activity: 0,
+      bassEnergy: 0,
+      trebleEnergy: 0,
+      streaming: false,
+    };
+
+    let rafId: number | null = null;
+    let disposed = false;
+    let isTabVisible = !document.hidden;
+    let isHeroInViewport = true;
+    let isCanvasIntersecting = true;
+    let lastOpacity = -1;
+    let reducedMotionDirtyFrames = 6; // Ensure initial CRT warm-up renders cleanly
+
+    // Non-fixed hero stage sentinel (0..185vh) lets IntersectionObserver pause WebGL when scrolled into portfolio body
+    const heroSentinel = document.createElement("div");
+    heroSentinel.id = "webgl-stage-sentinel";
+    heroSentinel.setAttribute("aria-hidden", "true");
+    heroSentinel.style.cssText =
+      "position:absolute;top:0;left:0;width:1px;height:185vh;pointer-events:none;z-index:-1;";
+    document.body.prepend(heroSentinel);
+
+    function syncHeroOpacity(opacity: number) {
+      if (Math.abs(opacity - lastOpacity) <= 0.001) return;
+      lastOpacity = opacity;
+      const hidden = opacity <= 0.05;
+      const opacityStr = `${opacity}`;
+
+      canvas.style.opacity = opacityStr;
+      canvas.style.pointerEvents = hidden ? "none" : "auto";
+      if (hardwareHud) {
+        hardwareHud.style.opacity = opacityStr;
+        hardwareHud.style.pointerEvents = hidden ? "none" : "";
+        if (hidden && eqDrawer) {
+          setEqDrawerOpen(false);
+        }
+      }
+      if (termScrollHud) {
+        termScrollHud.style.opacity = opacityStr;
+        termScrollHud.style.pointerEvents = hidden ? "none" : "auto";
+      }
+      if (mobileFabBar) {
+        mobileFabBar.style.opacity = opacityStr;
+        mobileFabBar.style.pointerEvents = hidden ? "none" : "auto";
+      }
+      if (mobileCmdDock) {
+        mobileCmdDock.style.opacity = opacityStr;
+        if (hidden) {
+          mobileCmdDock.dataset.open = "false";
+        }
+      }
+      if (mobileGamepad) {
+        mobileGamepad.style.opacity = opacityStr;
+      }
+    }
+
+    function canRender(): boolean {
+      return !disposed && isTabVisible && isHeroInViewport && isCanvasIntersecting;
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function startLoop() {
+      if (rafId !== null || !canRender()) return;
+      resetDeltaTime();
+      clock.getDelta();
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    function requestFrame(frames = 4) {
+      if (prefersReducedMotion) {
+        reducedMotionDirtyFrames = Math.max(reducedMotionDirtyFrames, frames);
+      }
+      if (canRender() && rafId === null) {
+        startLoop();
+      }
+    }
+
+    const heroObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === heroSentinel) {
+            isHeroInViewport = entry.isIntersecting;
+          } else if (entry.target === canvas) {
+            isCanvasIntersecting = entry.isIntersecting;
+          }
+        }
+        if (canRender()) {
+          requestFrame(4);
+        } else {
+          // Ensure faded-out state is cleanly synced before pausing GPU work
+          if (!isHeroInViewport) syncHeroOpacity(0);
+          stopLoop();
+        }
+      },
+      {
+        threshold: 0,
+        rootMargin: "120px 0px 120px 0px",
+      }
+    );
+    heroObserver.observe(heroSentinel);
+    heroObserver.observe(canvas);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible) {
+        requestFrame(4);
+      } else {
+        stopLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    const onScrollWake = () => {
+      const opacity = valMap(scroll, [1.2, 1.75], [1, 0]);
+      syncHeroOpacity(opacity);
+      if (opacity > 0.005) {
+        requestFrame(4);
+      }
+    };
+    window.addEventListener("scroll", onScrollWake, { passive: true });
+
+    // Wake on-demand reduced-motion rendering on user interaction
+    const onUserInteractionWake = () => {
+      if (prefersReducedMotion) requestFrame(8);
+    };
+    window.addEventListener("keydown", onUserInteractionWake, { passive: true });
+    canvas.addEventListener("pointermove", onUserInteractionWake, { passive: true });
+    canvas.addEventListener("pointerup", onUserInteractionWake, { passive: true });
+
     const tick = () => {
+      rafId = null;
+      if (!canRender()) return;
+
       stats.begin();
 
       const deltaTime = DeltaTime();
@@ -759,6 +931,10 @@ export default function WebGL() {
       );
 
       const isPortrait = sizes.height > sizes.width;
+      const idleSway = prefersReducedMotion
+        ? 0
+        : Math.sin(elapsedTime * 0.35) * 0.03 * zoomFac;
+
       // Smooth 3D showcase orbit & tilt on scroll (nudge slightly up on portrait mobile so CRT stays centered above bottom bar)
       supercomputer.group.position.x =
         controlProps.computerHorizontal * zoomFac;
@@ -768,67 +944,79 @@ export default function WebGL() {
         [isPortrait ? 0.14 : 0, controlProps.computerHeight]
       );
       supercomputer.group.rotation.y =
-        controlProps.computerAngle * zoomFac +
-        Math.sin(elapsedTime * 0.35) * 0.03 * zoomFac;
+        controlProps.computerAngle * zoomFac + idleSway;
       supercomputer.group.rotation.x = valMap(scroll, [0, 1], [0, 0.14]);
 
-      camera.position.x =
-        computerParallax.x * valMap(scroll, [0, 1], [0.25, 3.2]) * 0.1 +
-        camera.position.x * 0.9;
-      camera.position.y =
-        computerParallax.y * valMap(scroll, [0, 1], [0.25, 1.2]) * 0.1 +
-        camera.position.y * 0.9;
+      const targetCamX = computerParallax.x * valMap(scroll, [0, 1], [0.25, 3.2]);
+      const targetCamY = computerParallax.y * valMap(scroll, [0, 1], [0.25, 1.2]);
+      camera.position.x = targetCamX * 0.1 + camera.position.x * 0.9;
+      camera.position.y = targetCamY * 0.1 + camera.position.y * 0.9;
 
-      camera.lookAt(new Vector3(0, -0.1 * zoomFac, 0));
+      lookAtTarget.set(0, -0.1 * zoomFac, 0);
+      camera.lookAt(lookAtTarget);
 
       const opacity = valMap(scroll, [1.2, 1.75], [1, 0]);
-      canvas.style.opacity = `${opacity}`;
-      canvas.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
-      if (hardwareHud) {
-        hardwareHud.style.opacity = `${opacity}`;
-        hardwareHud.style.pointerEvents = opacity <= 0.05 ? "none" : "";
-        if (opacity <= 0.05 && eqDrawer) {
-          setEqDrawerOpen(false);
-        }
-      }
-      if (termScrollHud) {
-        termScrollHud.style.opacity = `${opacity}`;
-        termScrollHud.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
-      }
-      if (mobileFabBar) {
-        mobileFabBar.style.opacity = `${opacity}`;
-        mobileFabBar.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
-      }
-      if (mobileCmdDock) {
-        mobileCmdDock.style.opacity = `${opacity}`;
-        if (opacity <= 0.05) {
-          mobileCmdDock.dataset.open = "false";
-        }
-      }
-      if (mobileGamepad) {
-        mobileGamepad.style.opacity = `${opacity}`;
+      syncHeroOpacity(opacity);
+
+      // Skip GPU rendering completely once scrolled past the hero fade threshold
+      if (opacity <= 0.005) {
+        stats.end();
+        return;
       }
 
       const powerLevel = screen.screenRenderEngine.getPowerLevel();
-      const audioState = getAudioState();
-      screen.tick(deltaTime, elapsedTime);
-      supercomputer.tick(elapsedTime, powerLevel, {
-        volume: audioState.volume,
-        muted: audioState.muted,
-        activity: audioState.activity,
-        bassEnergy: audioState.bassEnergy,
-        trebleEnergy: audioState.trebleEnergy,
-        streaming: Boolean(crtBrowser?.isStreamingAudio()),
-      });
+      const browserActive = Boolean(crtBrowser?.isActive());
+      fillAudioTelemetry(
+        audioTelemetry,
+        Boolean(crtBrowser?.isStreamingAudio())
+      );
+
+      screen.tick(deltaTime, elapsedTime, browserActive);
+      supercomputer.tick(elapsedTime, powerLevel, audioTelemetry);
       crtBrowser?.tick(camera, supercomputer.group, opacity, powerLevel);
 
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
 
       stats.end();
-      window.requestAnimationFrame(tick);
+
+      // Under prefers-reduced-motion, pause once transitions/interactions settle
+      if (prefersReducedMotion) {
+        const needsMore =
+          screen.screenRenderEngine.isTransitioning() ||
+          screen.gameEngine.isActive() ||
+          browserActive ||
+          Math.abs(targetCamX - camera.position.x) > 0.005 ||
+          Math.abs(targetCamY - camera.position.y) > 0.005 ||
+          reducedMotionDirtyFrames > 0;
+        if (reducedMotionDirtyFrames > 0) reducedMotionDirtyFrames--;
+        if (!needsMore) return;
+      }
+
+      if (canRender()) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
-    window.requestAnimationFrame(tick);
+    const cleanup = () => {
+      if (disposed) return;
+      disposed = true;
+      stopLoop();
+      heroObserver.disconnect();
+      heroSentinel.remove();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScrollWake);
+      window.removeEventListener("keydown", onUserInteractionWake);
+      canvas.removeEventListener("pointermove", onUserInteractionWake);
+      canvas.removeEventListener("pointerup", onUserInteractionWake);
+      unsubSceneTheme();
+      unsubAudioHud();
+      screen.dispose();
+      renderer.dispose();
+    };
+    window.addEventListener("pagehide", cleanup);
+
+    startLoop();
   });
 }

@@ -183,6 +183,49 @@ function emitAudioChange() {
   );
 }
 
+export type AudioFrameTelemetry = {
+  volume: number;
+  muted: boolean;
+  activity: number;
+  bassEnergy: number;
+  trebleEnergy: number;
+  streaming: boolean;
+};
+
+/**
+ * Zero-allocation frame telemetry helper for the 60 FPS WebGL animation loop.
+ */
+export function fillAudioTelemetry(
+  out: AudioFrameTelemetry,
+  streaming: boolean
+): AudioFrameTelemetry {
+  const elapsed = (performance.now() - lastActivityAt) / 1000;
+  const decayed = Math.max(0, activity - elapsed * 2.8);
+
+  let bassEnergy = 0;
+  let trebleEnergy = 0;
+
+  if (!muted && volume > 0 && analyser && fftData && audioCtx?.state === "running") {
+    analyser.getByteFrequencyData(fftData);
+    let lowSum = 0;
+    for (let i = 0; i < 6; i++) lowSum += fftData[i];
+    bassEnergy = Math.min(1, (lowSum / (6 * 255)) * 1.65);
+
+    let highSum = 0;
+    for (let i = 12; i < 36; i++) highSum += fftData[i];
+    trebleEnergy = Math.min(1, (highSum / (24 * 255)) * 2.2);
+  }
+
+  const silent = muted || volume === 0;
+  out.volume = volume;
+  out.muted = muted;
+  out.activity = silent ? 0 : Math.max(decayed, bassEnergy * 0.95, trebleEnergy * 0.75);
+  out.bassEnergy = silent ? 0 : Math.max(bassEnergy, decayed * 0.6);
+  out.trebleEnergy = silent ? 0 : Math.max(trebleEnergy, decayed * 0.5);
+  out.streaming = streaming;
+  return out;
+}
+
 export function getAudioState(): AudioState {
   const elapsed = (performance.now() - lastActivityAt) / 1000;
   const decayed = Math.max(0, activity - elapsed * 2.8);

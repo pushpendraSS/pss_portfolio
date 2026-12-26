@@ -6,6 +6,7 @@ export type CoderSceneHandle = {
   tick: (deltaTime: number, elapsedTime: number) => void;
   triggerKeystroke: () => void;
   setTheme: (theme: ThemeMode) => void;
+  dispose: () => void;
 };
 
 type AmbientParticle = {
@@ -1026,5 +1027,13 @@ export default function CoderScene(parentGroup: THREE.Group): CoderSceneHandle {
     }
   }
 
-  return { group, tick, triggerKeystroke, setTheme };
+  function dispose() {
+    coderTexture.dispose();
+    coderPlane.geometry.dispose();
+    (coderPlane.material as THREE.Material).dispose();
+    particleGeo.dispose();
+    particleMat.dispose();
+  }
+
+  return { group, tick, triggerKeystroke, setTheme, dispose };
 }

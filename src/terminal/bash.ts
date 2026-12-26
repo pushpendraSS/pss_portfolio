@@ -60,11 +60,10 @@ export default function Bash(
 
   function input(cmd: string) {
     justCleared = false;
-    cmd = cmd.replaceAll(/\s+/g, " ");
+    cmd = cmd.trim().replaceAll(/\s+/g, " ");
     const cmdSplit = cmd.split(" ");
     const cmdName = cmdSplit[0];
     const cmdArgs: string[] = cmdSplit.slice(1);
-    console.log("cmd", cmdName, cmdArgs);
 
     if (cmd) {
       const app = getApp(cmdName);

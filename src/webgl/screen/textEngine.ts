@@ -50,7 +50,13 @@ const h3Font: FontInfo = (function () {
   return { font: undefined, size, height, width, leading, tracking };
 })();
 
-declare const screenWidth: number;
+declare const screenWidth: number | undefined;
+
+function getScreenWidth(): number {
+  return typeof screenWidth === "number" && !Number.isNaN(screenWidth)
+    ? screenWidth
+    : 1.4;
+}
 
 const paragraphFont: FontInfo = (function () {
   const size = 0.0275;
@@ -135,12 +141,16 @@ export default function ScreenTextEngine(
   rootGroup.add(caret);
 
   let charUnderCaret: THREE.Mesh | undefined = undefined;
+  let lastCaretVisible = true;
+  const activeTextColorObj = new THREE.Color(activeTextColor);
+  const activeHighlightTextColorObj = new THREE.Color(activeHighlightTextColor);
+
   function updateCharUnderCaret(isInverted: boolean) {
-    if (charUnderCaret)
-      (charUnderCaret.material as THREE.MeshBasicMaterial).color =
-        new THREE.Color(
-          isInverted ? activeHighlightTextColor : activeTextColor
-        );
+    if (charUnderCaret) {
+      (charUnderCaret.material as THREE.MeshBasicMaterial).color.copy(
+        isInverted ? activeHighlightTextColorObj : activeTextColorObj
+      );
+    }
   }
 
   function setTheme(theme: ThemeMode) {
@@ -149,6 +159,8 @@ export default function ScreenTextEngine(
     activeHighlightTextColor = isLight
       ? LIGHT_HIGHLIGHT_TEXT
       : DARK_HIGHLIGHT_TEXT;
+    activeTextColorObj.set(activeTextColor);
+    activeHighlightTextColorObj.set(activeHighlightTextColor);
 
     textMaterial.color.set(activeTextColor);
     textHighlightMaterial.color.set(activeHighlightTextColor);
@@ -170,7 +182,7 @@ export default function ScreenTextEngine(
     charUnderCaret = undefined;
 
     const charWidth = h2Font.width + h2Font.tracking;
-    const charsPerLine = Math.floor(screenWidth / charWidth);
+    const charsPerLine = Math.floor(getScreenWidth() / charWidth);
 
     if (pos !== undefined) {
       charPos.x =
@@ -192,7 +204,7 @@ export default function ScreenTextEngine(
     let x = charPos.x + h2Font.size / 2;
     let y = charPos.y - h2Font.size / 1.9;
 
-    if (x > screenWidth) {
+    if (x > getScreenWidth()) {
       y -= h2Font.leading;
       x = h2Font.size / 2;
     }
@@ -232,7 +244,7 @@ export default function ScreenTextEngine(
     let x = charNextLoc.x;
     let y = charNextLoc.y;
 
-    if (props.wrap && strWrapLen + x > screenWidth) {
+    if (props.wrap && strWrapLen + x > getScreenWidth()) {
       y += props.font.leading;
       x = 0;
     }
@@ -479,7 +491,7 @@ export default function ScreenTextEngine(
   let terminalPromptOffset = 0;
   function placeText(str: string) {
     const charWidth = h2Font.width + h2Font.tracking;
-    const charsPerLine = Math.floor(screenWidth / charWidth);
+    const charsPerLine = Math.floor(getScreenWidth() / charWidth);
 
     let numOfLines = 0;
 
@@ -540,7 +552,7 @@ export default function ScreenTextEngine(
     shouldScroll: boolean
   ) {
     const charWidth = h2Font.width + h2Font.tracking;
-    const charsPerLine = Math.floor(screenWidth / charWidth);
+    const charsPerLine = Math.floor(getScreenWidth() / charWidth);
 
     for (let i = 0; i < inputBuffer.length; i++) {
       const x =
@@ -671,7 +683,7 @@ export default function ScreenTextEngine(
     mergeGeometriesWithMesh(textColorMesh, textGeometry);
 
     const charWidth = h2Font.width + h2Font.tracking;
-    const charsPerLine = Math.floor(screenWidth / charWidth);
+    const charsPerLine = Math.floor(getScreenWidth() / charWidth);
     const newNumberOfInputLines = Math.floor(
       (inputBuffer.length + terminalPromptOffset) / charsPerLine
     );
@@ -745,6 +757,8 @@ export default function ScreenTextEngine(
     onClear?.();
   }
 
+  const sharedTextureLoader = new THREE.TextureLoader();
+
   function placeImage(val: string) {
     const urlMatch = val.match(/\(.+\)/);
     if (!urlMatch || urlMatch.length === 0) return;
@@ -761,9 +775,10 @@ export default function ScreenTextEngine(
 
     const height = width / aspectRatio;
 
+    const placeholderMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
     const imageFrame = new THREE.Mesh(
       new THREE.PlaneBufferGeometry(width, height, 1, 1),
-      new THREE.MeshBasicMaterial({ color: 0x000000 })
+      placeholderMat
     );
 
     imageFrame.position.set(1.4 / 2, -height * 0.5 - charNextLoc.y, -0.02);
@@ -774,20 +789,21 @@ export default function ScreenTextEngine(
     const resolvedUrl = url.startsWith("/")
       ? `${import.meta.env.BASE_URL}${url.slice(1)}`
       : url;
-    const textureLoader = new THREE.TextureLoader();
-    textureLoader.load(resolvedUrl, (tex) => {
+    sharedTextureLoader.load(resolvedUrl, (tex) => {
       tex.magFilter = THREE.NearestFilter;
+      placeholderMat.dispose();
       imageFrame.material = new THREE.MeshBasicMaterial({ map: tex });
     });
   }
 
   function tick(deltaTime: number, elapsedTime: number) {
-    if (caretTimeSinceUpdate > 1 && Math.floor(elapsedTime * 2) % 2 == 0) {
-      caret.visible = false;
-      updateCharUnderCaret(false);
-    } else {
-      caret.visible = true;
-      updateCharUnderCaret(true);
+    const nextVisible = !(
+      caretTimeSinceUpdate > 1 && Math.floor(elapsedTime * 2) % 2 == 0
+    );
+    if (nextVisible !== lastCaretVisible) {
+      lastCaretVisible = nextVisible;
+      caret.visible = nextVisible;
+      updateCharUnderCaret(nextVisible);
     }
 
     caretTimeSinceUpdate += deltaTime;

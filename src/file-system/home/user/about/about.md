@@ -11,6 +11,8 @@ I specialize in designing scalable APIs, optimizing databases, and improving sys
 Currently serving as Associate Technical Manager at Buddy Loan, leading architecture revamps, cloud migrations (AWS → GCP), and mentoring engineers.
 
 Type "ls" to explore folders:
+• cd ~/services → freelance & consulting services
+• cd ~/projects → project case studies
 • cd ~/experience → work history
 • cd ~/skills → technical stack
 • cd ~/education → degrees

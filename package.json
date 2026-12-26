@@ -1,15 +1,20 @@
 {
+  "name": "pss-portfolio",
+  "version": "1.0.0",
+  "description": "Interactive 3D supercomputer terminal portfolio for Pushpender Singh Shekhavat built with Vite, TypeScript, and Three.js.",
   "author": {
-    "name": "Ed Hinrichsen",
-    "url": "https://www.edwardh.io"
+    "name": "Pushpender Singh Shekhavat",
+    "url": "https://github.com/pushpendraSS"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/edhinrichsen/retro-computer-website.git"
+    "url": "git+https://github.com/pushpendraSS/pss_portfolio.git"
+  },
+  "homepage": "https://github.com/pushpendraSS/pss_portfolio#readme",
+  "bugs": {
+    "url": "https://github.com/pushpendraSS/pss_portfolio/issues"
   },
   "license": "MIT",
-  "name": "retro-computer-website",
-  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

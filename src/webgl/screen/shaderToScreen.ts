@@ -5,6 +5,8 @@ class ShaderToScreen {
   cameraRTT: THREE.Camera;
   outputTexture: THREE.WebGLRenderTarget;
   shader: THREE.ShaderMaterial;
+  private quadGeometry: THREE.PlaneGeometry;
+
   constructor(
     shader: THREE.ShaderMaterialParameters,
     width: number,
@@ -22,27 +24,35 @@ class ShaderToScreen {
     );
     this.cameraRTT.position.set(0, 0, 1);
     this.sceneRTT.add(this.cameraRTT);
-    this.cameraRTT.position.set(0, 0, 1);
 
-    this.outputTexture = new THREE.WebGLRenderTarget(width, height, {
-      format: THREE.RGBFormat,
-    });
+    // Full-screen 2D quad passes do not need depth or stencil buffers (saves GPU VRAM)
+    this.outputTexture = new THREE.WebGLRenderTarget(
+      Math.round(width),
+      Math.round(height),
+      {
+        format: THREE.RGBFormat,
+        depthBuffer: false,
+        stencilBuffer: false,
+      }
+    );
 
     this.shader = new THREE.ShaderMaterial(shader);
+    this.quadGeometry = new THREE.PlaneGeometry(1 * aspect, 1, 1, 1);
 
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1 * aspect, 1, 1, 1),
-      this.shader
-    );
+    const plane = new THREE.Mesh(this.quadGeometry, this.shader);
     this.sceneRTT.add(plane);
-    this.sceneRTT.add(new THREE.AxesHelper(0));
-
   }
 
-  render(renderer: THREE.WebGLRenderer, tex?: THREE.Texture) {
+  render(renderer: THREE.WebGLRenderer, _tex?: THREE.Texture) {
     renderer.setRenderTarget(this.outputTexture);
     renderer.clear();
     renderer.render(this.sceneRTT, this.cameraRTT);
+  }
+
+  dispose() {
+    this.outputTexture.dispose();
+    this.quadGeometry.dispose();
+    this.shader.dispose();
   }
 }
 

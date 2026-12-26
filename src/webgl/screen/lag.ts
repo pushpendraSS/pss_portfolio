@@ -44,9 +44,15 @@ class Lag {
       this.outputCopy.outputTexture.texture;
   }
 
-  render(renderer: THREE.WebGLRenderer, tex?: THREE.Texture) {
+  render(renderer: THREE.WebGLRenderer, _tex?: THREE.Texture) {
     this.shaderToScreen1.render(renderer);
     this.outputCopy.render(renderer);
+  }
+
+  dispose() {
+    this.shaderToScreen1.dispose();
+    this.outputCopy.dispose();
+    this.lagMat.dispose();
   }
 }
 

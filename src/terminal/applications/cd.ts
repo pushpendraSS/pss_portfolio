@@ -19,7 +19,6 @@ export default function cd(print: (s: string, md?: boolean) => void, path: FileS
         return;
       }
       const operation = fileSystem.goto(path.p, args[0]);
-      console.log(operation);
 
       if (!operation) {
         print(`\nNo such file or directory`);

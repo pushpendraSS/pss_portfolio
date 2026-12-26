@@ -1,6 +1,8 @@
 {
+  "id": "pss-portfolio",
   "short_name": "PShekhavat",
   "name": "Pushpender Singh Shekhavat – Supercomputer Portfolio",
+  "description": "Interactive 3D supercomputer terminal portfolio built with Vite, TypeScript, and Three.js.",
   "icons": [
     {
       "src": "icon/favicon.svg",

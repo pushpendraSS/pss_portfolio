@@ -17,6 +17,10 @@ export function initBinaryBackground() {
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
+  const isMobile = window.matchMedia(
+    "(max-width: 860px), (pointer: coarse)"
+  ).matches;
+  const targetFrameMs = isMobile ? 1000 / 30 : 0; // Smooth 30fps cap on mobile to preserve battery/GPU
 
   const FONT_SIZE = 15;
   const COL_WIDTH = 22;
@@ -59,7 +63,7 @@ export function initBinaryBackground() {
 
   function resize() {
     if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.floor(width * dpr);
@@ -96,11 +100,35 @@ export function initBinaryBackground() {
   window.addEventListener("scroll", updateHeroFade, { passive: true });
 
   let lastTime = performance.now();
+  let lastDrawTime = 0;
   let frameCount = 0;
+  let rafId: number | null = null;
+  let disposed = false;
+
+  function stopLoop() {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function startLoop() {
+    if (rafId !== null || disposed || document.hidden) return;
+    lastTime = performance.now();
+    rafId = window.requestAnimationFrame(renderFrame);
+  }
 
   function renderFrame(now: number) {
-    if (!ctx) return;
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    rafId = null;
+    if (!ctx || disposed || document.hidden) return;
+
+    if (!prefersReducedMotion && targetFrameMs > 0 && now - lastDrawTime < targetFrameMs) {
+      rafId = window.requestAnimationFrame(renderFrame);
+      return;
+    }
+    lastDrawTime = now;
+
+    const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
     frameCount++;
 
@@ -168,17 +196,36 @@ export function initBinaryBackground() {
       }
     }
 
-    if (!prefersReducedMotion) {
-      window.requestAnimationFrame(renderFrame);
+    if (!prefersReducedMotion && !document.hidden) {
+      rafId = window.requestAnimationFrame(renderFrame);
     }
   }
 
-  onThemeChange((nextTheme) => {
+  const onVisibilityChange = () => {
+    if (document.hidden) {
+      stopLoop();
+    } else {
+      startLoop();
+    }
+  };
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
+  const unsubscribeTheme = onThemeChange((nextTheme) => {
     currentTheme = nextTheme;
-    if (prefersReducedMotion) {
-      window.requestAnimationFrame(renderFrame);
+    if (prefersReducedMotion && !document.hidden && rafId === null) {
+      rafId = window.requestAnimationFrame(renderFrame);
     }
   });
 
-  window.requestAnimationFrame(renderFrame);
+  const cleanup = () => {
+    disposed = true;
+    stopLoop();
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.removeEventListener("resize", resize);
+    window.removeEventListener("scroll", updateHeroFade);
+    unsubscribeTheme();
+  };
+  window.addEventListener("pagehide", cleanup);
+
+  startLoop();
 }

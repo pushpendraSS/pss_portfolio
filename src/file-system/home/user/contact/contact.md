@@ -16,5 +16,8 @@ linkedin.com/in/pushpendershekhavat
 ## *GitHub*
 github.com/pushpendraSS
 
+## *Portfolio*
+pushpendrass.github.io/pss_portfolio
+
 ## *Location*
-Bangalore, India
+Bangalore, India (Freelance & Consulting Open)

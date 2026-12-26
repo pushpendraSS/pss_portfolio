@@ -7,6 +7,7 @@
       name="description"
       content="Pushpender Singh Shekhavat is a Senior Backend-Focused Full Stack Engineer with 7+ years of experience building high-scale fintech systems, scalable APIs, and distributed architectures."
     />
+    <meta name="author" content="Pushpender Singh Shekhavat" />
 
     <link rel="icon" href="/icon/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/icon/favicon.svg" />
@@ -35,8 +36,33 @@
     />
     <meta property="og:type" content="website" />
     <meta
+      property="og:url"
+      content="https://pushpendrass.github.io/pss_portfolio/"
+    />
+    <meta
+      property="og:image"
+      content="https://pushpendrass.github.io/pss_portfolio/icon/512x512.png"
+    />
+    <meta
       property="og:description"
-      content="Backend-focused Full Stack Engineer with 7+ years of experience building high-scale fintech systems, scalable APIs, and optimized cloud architectures."
+      content="Backend-focused Full Stack Engineer with 7+ years of experience building high-scale fintech systems, scalable APIs, React/Next.js apps, Laravel backends, and payment integrations."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="Pushpender Singh Shekhavat – Senior Full Stack Engineer"
+    />
+    <meta
+      name="twitter:description"
+      content="Senior Full Stack &amp; Backend Engineer specializing in React/Next.js, Laravel/PHP, Java/Spring Boot, MySQL, REST APIs, and payment integrations."
+    />
+    <meta
+      name="twitter:image"
+      content="https://pushpendrass.github.io/pss_portfolio/icon/512x512.png"
+    />
+    <link
+      rel="canonical"
+      href="https://pushpendrass.github.io/pss_portfolio/"
     />
 
     <!-- Supercomputer Terminal Typography: Orbitron + Share Tech Mono + IBM Plex Mono -->
@@ -195,6 +221,8 @@
   </head>
 
   <body>
+    <a class="skip-link" href="#aboutMe">Skip to portfolio content</a>
+
     <div id="loading">
       <div class="boot-kicker">// PS-LINUX SUPERCOMPUTER MAINFRAME v2.0</div>
       <h2>INITIALIZING CORE...</h2>
@@ -498,7 +526,15 @@
     <nav>
       <div class="menu-btn">
         <div class="nav-left">
-          <button class="btn" onclick="toggleMenu()" aria-label="Toggle menu">
+          <button
+            id="nav-menu-toggle"
+            type="button"
+            class="btn"
+            onclick="toggleMenu()"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="nav-menu-body"
+          >
             <svg width="16" height="16" aria-hidden="true">
               <rect class="st0" width="16" height="3.2" />
               <rect y="6.4" class="st0" width="16" height="3.2" />
@@ -609,14 +645,37 @@
         </div>
       </div>
 
-      <div class="menu-body" onclick="closeMenu()">
+      <div id="nav-menu-body" class="menu-body" onclick="closeMenu()">
         <div class="menu-header">// PS-LINUX MAINFRAME NAVIGATION</div>
         <a href="#home" onclick="closeMenu()">00. TERMINAL</a>
         <a href="#aboutMe" onclick="closeMenu()">01. PROFILE</a>
-        <a href="#experience" onclick="closeMenu()">02. EXPERIENCE</a>
-        <a href="#skills" onclick="closeMenu()">03. TECH_MATRIX</a>
-        <a href="#education" onclick="closeMenu()">04. EDUCATION</a>
-        <a href="#contact" onclick="closeMenu()">05. COMMS_LINK</a>
+        <a href="#services" onclick="closeMenu()">02. SERVICES</a>
+        <a href="#projects" onclick="closeMenu()">03. PROJECTS</a>
+        <a href="#experience" onclick="closeMenu()">04. EXPERIENCE</a>
+        <a href="#skills" onclick="closeMenu()">05. TECH_MATRIX</a>
+        <a href="#education" onclick="closeMenu()">06. EDUCATION</a>
+        <a href="#contact" onclick="closeMenu()">07. COMMS_LINK</a>
+        <div class="menu-socials" onclick="event.stopPropagation()">
+          <a href="mailto:pshekhavat95@gmail.com">EMAIL</a>
+          <a
+            href="https://www.linkedin.com/in/pushpendershekhavat/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >LINKEDIN</a
+          >
+          <a
+            href="https://github.com/pushpendraSS"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GITHUB</a
+          >
+          <a
+            href="https://pushpendrass.github.io/pss_portfolio/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >PORTFOLIO</a
+          >
+        </div>
       </div>
 
       <div id="tip-scroll">SCROLL TO ENTER MAINFRAME &#8595;</div>
@@ -631,21 +690,23 @@
           PUSHPENDER
         </h1>
         <p class="subtitle reveal">
-          SENIOR BACKEND-FOCUSED FULL STACK ENGINEER &middot; FINTECH SYSTEMS
-          &middot; SCALABLE APIS
+          SENIOR FULL STACK &amp; BACKEND ENGINEER &middot; REACT / NEXT.JS
+          &middot; LARAVEL / PHP &middot; JAVA / SPRING BOOT &middot; APIS &amp;
+          PAYMENT INTEGRATIONS
         </p>
 
         <div class="terminal-panel reveal">
           <div class="panel-chrome">
             <span>&gt;_ cat ~/about/about.md</span>
-            <span class="panel-status">STATUS: ACTIVE</span>
+            <span class="panel-status">AVAILABLE FOR FREELANCE &amp; CONSULTING</span>
           </div>
           <p>
             My name is <b>Pushpender Singh Shekhavat</b>, a backend-focused Full
             Stack Engineer based in Bangalore, India with <b>7+ years</b> of
-            experience building high-scale fintech systems. I specialize in
-            designing scalable APIs, optimising databases, and improving system
-            performance under heavy production loads.
+            experience building high-scale web platforms, dashboards, and
+            fintech systems. I specialize in designing scalable
+            <b>REST APIs</b>, <b>payment gateway &amp; third-party integrations</b
+            >, database optimization, and reliable production architectures.
           </p>
           <p>
             Over my career, I have architected and scaled platforms handling
@@ -654,6 +715,32 @@
             cloud migrations from AWS to GCP, and cut infrastructure costs by
             <b>30–40%</b> while mentoring engineering teams.
           </p>
+
+          <div class="core-stack-block">
+            <div class="core-stack-label">CORE TECHNICAL EXPERTISE</div>
+            <ul class="skills core-stack">
+              <li>React.js</li>
+              <li>Next.js</li>
+              <li>TypeScript</li>
+              <li>JavaScript</li>
+              <li>PHP</li>
+              <li>Laravel</li>
+              <li>Java</li>
+              <li>Spring Boot</li>
+              <li>MySQL</li>
+              <li>REST APIs</li>
+              <li>Payment Gateways</li>
+              <li>Dashboards</li>
+              <li>Backend Architecture</li>
+              <li>Third-Party Integrations</li>
+            </ul>
+          </div>
+
+          <div class="profile-ctas">
+            <a class="btn btn-primary" href="#contact">Start a Project Enquiry</a>
+            <a class="btn" href="#services">View Services</a>
+            <a class="btn" href="#projects">Explore Case Studies</a>
+          </div>
         </div>
 
         <div class="metrics">
@@ -689,9 +776,403 @@
         </div>
       </section>
 
+      <section data-section="SERVICES">
+        <div class="sys-tag reveal">
+          <span class="pulse-dot"></span> SYS.02 // CLIENT_SERVICES
+        </div>
+        <h1 id="services" class="reveal decode-heading" data-text="SERVICES">
+          SERVICES
+        </h1>
+        <p class="subtitle reveal">
+          PRODUCTION-READY WEB DEVELOPMENT, SCALABLE BACKENDS &amp; THIRD-PARTY
+          INTEGRATIONS FOR STARTUPS AND BUSINESSES
+        </p>
+
+        <div class="services-grid">
+          <article class="service-card terminal-panel reveal-scale" style="--stagger: 0">
+            <div class="panel-chrome">
+              <span>SVC.01</span>
+              <span class="panel-status">WEB APPS</span>
+            </div>
+            <h2>Website Development</h2>
+            <p>
+              End-to-end business websites, marketing sites, and custom web
+              portals engineered for clean UX, fast loading, mobile
+              responsiveness, and maintainable code.
+            </p>
+            <ul class="skills">
+              <li>HTML5 / CSS3</li>
+              <li>JavaScript</li>
+              <li>TypeScript</li>
+              <li>Responsive UI</li>
+            </ul>
+            <div class="service-footer">
+              <a
+                class="service-link"
+                href="mailto:pshekhavat95@gmail.com?subject=Enquiry%3A%20Website%20Development"
+                >Enquire about Website Dev &rarr;</a
+              >
+            </div>
+          </article>
+
+          <article class="service-card terminal-panel reveal-scale" style="--stagger: 1">
+            <div class="panel-chrome">
+              <span>SVC.02</span>
+              <span class="panel-status">FRONTEND &amp; DASHBOARDS</span>
+            </div>
+            <h2>React &amp; Next.js Development</h2>
+            <p>
+              Interactive single-page applications, SEO-friendly Next.js sites,
+              and data-rich admin dashboards with TypeScript, clean component
+              architecture, and seamless API integration.
+            </p>
+            <ul class="skills">
+              <li>React.js</li>
+              <li>Next.js</li>
+              <li>TypeScript</li>
+              <li>Dashboards</li>
+            </ul>
+            <div class="service-footer">
+              <a
+                class="service-link"
+                href="mailto:pshekhavat95@gmail.com?subject=Enquiry%3A%20React%20%2F%20Next.js%20Development"
+                >Enquire about React / Next.js &rarr;</a
+              >
+            </div>
+          </article>
+
+          <article class="service-card terminal-panel reveal-scale" style="--stagger: 2">
+            <div class="panel-chrome">
+              <span>SVC.03</span>
+              <span class="panel-status">BACKEND SYSTEMS</span>
+            </div>
+            <h2>Laravel &amp; Backend Development</h2>
+            <p>
+              Robust backend architectures, custom admin panels, role-based
+              workflows, and optimized MySQL schemas built with PHP/Laravel,
+              Node.js, or Java Spring Boot.
+            </p>
+            <ul class="skills">
+              <li>PHP / Laravel</li>
+              <li>MySQL</li>
+              <li>Node.js</li>
+              <li>Spring Boot</li>
+            </ul>
+            <div class="service-footer">
+              <a
+                class="service-link"
+                href="mailto:pshekhavat95@gmail.com?subject=Enquiry%3A%20Laravel%20Backend%20Development"
+                >Enquire about Backend Dev &rarr;</a
+              >
+            </div>
+          </article>
+
+          <article class="service-card terminal-panel reveal-scale" style="--stagger: 3">
+            <div class="panel-chrome">
+              <span>SVC.04</span>
+              <span class="panel-status">INTEGRATIONS</span>
+            </div>
+            <h2>API &amp; Payment Integrations</h2>
+            <p>
+              Secure REST API design, payment gateway and payout integrations,
+              webhook handling, OTP authentication, and third-party banking or
+              SaaS service connectors.
+            </p>
+            <ul class="skills">
+              <li>REST APIs</li>
+              <li>Payment Gateways</li>
+              <li>Webhooks</li>
+              <li>3rd-Party APIs</li>
+            </ul>
+            <div class="service-footer">
+              <a
+                class="service-link"
+                href="mailto:pshekhavat95@gmail.com?subject=Enquiry%3A%20API%20%26%20Payment%20Integrations"
+                >Enquire about API Integrations &rarr;</a
+              >
+            </div>
+          </article>
+
+          <article class="service-card service-card-wide terminal-panel reveal-scale" style="--stagger: 4">
+            <div class="panel-chrome">
+              <span>SVC.05</span>
+              <span class="panel-status">SUPPORT &amp; OPTIMIZATION</span>
+            </div>
+            <h2>Existing Website Maintenance &amp; Performance</h2>
+            <p>
+              Ongoing bug fixes, security hardening, legacy PHP/JS refactoring,
+              database query optimization, caching setup, and cloud deployment
+              support for existing production sites.
+            </p>
+            <ul class="skills">
+              <li>Bug Fixes</li>
+              <li>Performance Audits</li>
+              <li>Legacy Refactoring</li>
+              <li>DB Optimization</li>
+              <li>Cloud Support</li>
+            </ul>
+            <div class="service-footer">
+              <a
+                class="service-link"
+                href="mailto:pshekhavat95@gmail.com?subject=Enquiry%3A%20Website%20Maintenance%20%26%20Optimization"
+                >Enquire about Maintenance &rarr;</a
+              >
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section data-section="PROJECTS">
+        <div class="sys-tag reveal">
+          <span class="pulse-dot"></span> SYS.03 // PROJECT_CASE_STUDIES
+        </div>
+        <h1 id="projects" class="reveal decode-heading" data-text="PROJECTS">
+          PROJECTS
+        </h1>
+        <p class="subtitle reveal">
+          SELECTED PRODUCTION SYSTEMS &amp; OPEN-SOURCE WORK — BUSINESS PROBLEM,
+          IMPLEMENTATION &amp; MEASURED OUTCOMES
+        </p>
+
+        <div class="case-studies">
+          <article class="case-card terminal-panel reveal-left">
+            <div class="panel-chrome">
+              <span>CASE.01 // OPEN_SOURCE_PORTFOLIO</span>
+              <span class="panel-status">LIVE DEMO + GITHUB</span>
+            </div>
+            <h2>PS-Linux 3D Supercomputer Portfolio</h2>
+            <h3>Interactive 3D Terminal, In-Screen Browser &amp; Web Audio Deck</h3>
+            <dl class="case-pio">
+              <div class="pio-row">
+                <dt>Problem</dt>
+                <dd>
+                  Standard static developer portfolios rarely showcase
+                  engineering depth across systems thinking, frontend craft, and
+                  performance optimization in an immediately memorable way.
+                </dd>
+              </div>
+              <div class="pio-row">
+                <dt>Implementation</dt>
+                <dd>
+                  Built a procedural Three.js supercomputer console with custom
+                  GLSL CRT shaders, a virtual UNIX shell with command history,
+                  Light/Dark terminal themes, a Web Audio Bass/Treble EQ synth
+                  deck, 4 CRT arcade games, and visibility-aware render
+                  optimization.
+                </dd>
+              </div>
+              <div class="pio-row">
+                <dt>Outcome</dt>
+                <dd>
+                  Published an interactive cross-device portfolio deployed via
+                  automated GitHub Actions CI/CD with mobile-friendly controls
+                  and zero-allocation WebGL frame scheduling.
+                </dd>
+              </div>
+            </dl>
+            <ul class="skills">
+              <li>TypeScript</li>
+              <li>Three.js</li>
+              <li>GLSL Shaders</li>
+              <li>Vite</li>
+              <li>Web Audio API</li>
+            </ul>
+            <div class="case-actions">
+              <a
+                class="btn"
+                href="https://github.com/pushpendraSS/pss_portfolio"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub Repository</a
+              >
+              <a
+                class="btn"
+                href="https://pushpendrass.github.io/pss_portfolio/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Live Portfolio</a
+              >
+            </div>
+          </article>
+
+          <article class="case-card terminal-panel reveal-left">
+            <div class="panel-chrome">
+              <span>CASE.02 // ENTERPRISE_FINTECH</span>
+              <span class="panel-status">BUDDY LOAN · CASE STUDY</span>
+            </div>
+            <h2>High-Scale Lending API Revamp &amp; AWS &rarr; GCP Migration</h2>
+            <h3>Backend Architecture &amp; Infrastructure Optimization</h3>
+            <dl class="case-pio">
+              <div class="pio-row">
+                <dt>Problem</dt>
+                <dd>
+                  A legacy Core PHP backend supporting 100k+ daily API requests
+                  and a 4Cr+ user base faced rising API latency, growing cloud
+                  infrastructure costs, and maintenance bottlenecks.
+                </dd>
+              </div>
+              <div class="pio-row">
+                <dt>Implementation</dt>
+                <dd>
+                  Migrated legacy Core PHP services to the Slim framework,
+                  introduced Redis caching and MySQL schema optimization with
+                  data partitioning and log purging, built offline bureau report
+                  generation, and executed an AWS to GCP migration while
+                  mentoring 2–3 engineers.
+                </dd>
+              </div>
+              <div class="pio-row">
+                <dt>Outcome</dt>
+                <dd>
+                  Improved API latency by <b>~40–50%</b> and reduced
+                  infrastructure cost by <b>~30–40%</b> across production
+                  workloads.
+                </dd>
+              </div>
+            </dl>
+            <ul class="skills">
+              <li>PHP (Slim)</li>
+              <li>Node.js</li>
+              <li>MySQL</li>
+              <li>Redis</li>
+              <li>AWS &rarr; GCP</li>
+              <li>REST APIs</li>
+            </ul>
+            <div class="case-actions">
+              <a
+                class="btn"
+                href="mailto:pshekhavat95@gmail.com?subject=Case%20Study%20Walkthrough%3A%20High-Scale%20Lending%20API%20Revamp"
+                >Request Architecture Walkthrough</a
+              >
+              <!-- PLACEHOLDER: Replace with public case study URL if published -->
+              <span class="case-note">Proprietary enterprise system &middot; Detailed walkthrough available on enquiry</span>
+            </div>
+          </article>
+
+          <article class="case-card terminal-panel reveal-left">
+            <div class="panel-chrome">
+              <span>CASE.03 // BANKING_INTEGRATIONS</span>
+              <span class="panel-status">BANKSATHI · CASE STUDY</span>
+            </div>
+            <h2>Multi-Bank Lending, Credit &amp; Payout API Platform</h2>
+            <h3>Fintech Integrations, Event Notifications &amp; Next.js Flows</h3>
+            <dl class="case-pio">
+              <div class="pio-row">
+                <dt>Problem</dt>
+                <dd>
+                  Financial advisors and end users needed unified, reliable
+                  workflows across multiple banks for lending applications,
+                  credit checks, OTP authentication, and timely payouts under
+                  high daily request volume.
+                </dd>
+              </div>
+              <div class="pio-row">
+                <dt>Implementation</dt>
+                <dd>
+                  Architected secure Node.js / Express.js REST APIs integrating
+                  Axis, SBI, Kotak, and SCB banking systems, added Redis caching
+                  and MySQL query optimization, built event-driven notification
+                  pipelines, and contributed to React / Next.js conversion
+                  flows.
+                </dd>
+              </div>
+              <div class="pio-row">
+                <dt>Outcome</dt>
+                <dd>
+                  Scaled to <b>100k+ daily API requests</b> serving
+                  <b>20–30L users</b> and increased user engagement by
+                  <b>40%</b> through event-driven notifications.
+                </dd>
+              </div>
+            </dl>
+            <ul class="skills">
+              <li>Node.js</li>
+              <li>Express.js</li>
+              <li>React.js</li>
+              <li>Next.js</li>
+              <li>Redis</li>
+              <li>MySQL</li>
+              <li>Payment &amp; Bank APIs</li>
+            </ul>
+            <div class="case-actions">
+              <a
+                class="btn"
+                href="mailto:pshekhavat95@gmail.com?subject=Case%20Study%20Walkthrough%3A%20Multi-Bank%20Fintech%20Integrations"
+                >Request Integration Case Study</a
+              >
+              <!-- PLACEHOLDER: Replace with public demo or case study URL if available -->
+              <span class="case-note">Proprietary banking APIs &middot; Architecture notes available on request</span>
+            </div>
+          </article>
+
+          <article class="case-card terminal-panel reveal-left">
+            <div class="panel-chrome">
+              <span>CASE.04 // LARAVEL_REACT_PLATFORM</span>
+              <span class="panel-status">BYJU'S BTC · CASE STUDY</span>
+            </div>
+            <h2>Tuition Centre Locator &amp; Student Registration Module</h2>
+            <h3>Legacy Migration to Laravel + React &amp; Location Services</h3>
+            <dl class="case-pio">
+              <div class="pio-row">
+                <dt>Problem</dt>
+                <dd>
+                  Legacy registration workflows struggled to scale during peak
+                  admissions traffic and lacked an integrated centre-discovery
+                  experience for Byju’s Tuition Centre (BTC).
+                </dd>
+              </div>
+              <div class="pio-row">
+                <dt>Implementation</dt>
+                <dd>
+                  Migrated legacy modules to a Laravel backend and React.js
+                  frontend, designing scalable REST APIs and location-based
+                  services for the BTC info, centre locator, and registration
+                  flow.
+                </dd>
+              </div>
+              <div class="pio-row">
+                <dt>Outcome</dt>
+                <dd>
+                  Deployed a production centre-locator and registration platform
+                  with improved scalability and maintainability across
+                  high-traffic campaigns.
+                </dd>
+              </div>
+            </dl>
+            <ul class="skills">
+              <li>Laravel</li>
+              <li>React.js</li>
+              <li>PHP</li>
+              <li>JavaScript</li>
+              <li>Location Services</li>
+              <li>REST APIs</li>
+            </ul>
+            <div class="case-actions">
+              <a
+                class="btn"
+                href="mailto:pshekhavat95@gmail.com?subject=Case%20Study%20Walkthrough%3A%20Laravel%20%2B%20React%20Registration%20Platform"
+                >Discuss Similar Build</a
+              >
+              <!-- PLACEHOLDER: Replace with public case study URL if available -->
+              <span class="case-note">Enterprise deployment &middot; Technical walkthrough available on enquiry</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="projects-more reveal">
+          <a
+            class="btn"
+            href="https://github.com/pushpendraSS?tab=repositories"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Browse All GitHub Repositories &rarr;</a
+          >
+        </div>
+      </section>
+
       <section data-section="EXPERIENCE">
         <div class="sys-tag reveal">
-          <span class="pulse-dot"></span> SYS.02 // CAREER_EXECUTION_LOG
+          <span class="pulse-dot"></span> SYS.04 // CAREER_EXECUTION_LOG
         </div>
         <h1 id="experience" class="reveal decode-heading" data-text="EXPERIENCE">
           EXPERIENCE
@@ -862,7 +1343,7 @@
 
       <section data-section="SKILLS">
         <div class="sys-tag reveal">
-          <span class="pulse-dot"></span> SYS.03 // TECHNOLOGY_MATRIX
+          <span class="pulse-dot"></span> SYS.05 // TECHNOLOGY_MATRIX
         </div>
         <h1 id="skills" class="reveal decode-heading" data-text="SKILLS">
           SKILLS
@@ -907,10 +1388,11 @@
               <span>MOD.03</span>
               <span class="panel-status">INTERFACE</span>
             </div>
-            <h3>Frontend</h3>
+            <h3>Frontend &amp; Dashboards</h3>
             <ul class="skills cascade-skills">
               <li>React.js</li>
               <li>Next.js</li>
+              <li>Dashboard Development</li>
               <li>jQuery</li>
               <li>Tailwind</li>
             </ul>
@@ -936,9 +1418,12 @@
               <span>MOD.05</span>
               <span class="panel-status">SYSTEMS</span>
             </div>
-            <h3>Architecture</h3>
+            <h3>Architecture &amp; Integrations</h3>
             <ul class="skills cascade-skills">
-              <li>Scalable APIs</li>
+              <li>REST APIs</li>
+              <li>Backend Architecture</li>
+              <li>Payment Gateways</li>
+              <li>Third-Party Integrations</li>
               <li>Microservices</li>
               <li>Caching</li>
               <li>Async Processing</li>
@@ -966,7 +1451,7 @@
 
       <section data-section="EDUCATION">
         <div class="sys-tag reveal">
-          <span class="pulse-dot"></span> SYS.04 // ACADEMIC_CREDENTIALS
+          <span class="pulse-dot"></span> SYS.06 // ACADEMIC_CREDENTIALS
         </div>
         <h1 id="education" class="reveal decode-heading" data-text="EDUCATION">
           EDUCATION
@@ -999,7 +1484,7 @@
 
       <section data-section="CONTACT">
         <div class="sys-tag reveal">
-          <span class="pulse-dot"></span> SYS.05 // ESTABLISH_COMMS_LINK
+          <span class="pulse-dot"></span> SYS.07 // ESTABLISH_COMMS_LINK
         </div>
         <h1 id="contact" class="reveal decode-heading" data-text="CONTACT">
           CONTACT
@@ -1008,20 +1493,29 @@
         <div class="terminal-panel contact-panel reveal">
           <div class="panel-chrome">
             <span>&gt;_ ssh pushpender@bangalore-node</span>
-            <span class="panel-status">CHANNEL: OPEN</span>
+            <span class="panel-status">FREELANCE &amp; ROLES: OPEN</span>
           </div>
-          <p style="text-align: center">
-            Let’s connect to discuss scalable backend systems, fintech
-            architecture, or engineering leadership opportunities.
+          <p class="contact-lead">
+            Need a reliable engineer for a <b>React / Next.js app</b>,
+            <b>Laravel or Spring Boot backend</b>,
+            <b>API &amp; payment integration</b>, or
+            <b>existing site maintenance</b>? Send your project scope, target
+            timeline, and stack—or connect directly for senior engineering
+            roles.
           </p>
 
           <div class="contact-actions">
-            <a class="btn" href="mailto:pshekhavat95@gmail.com">Email Me</a>
+            <a
+              class="btn btn-primary"
+              href="mailto:pshekhavat95@gmail.com?subject=Project%20Enquiry%20—%20Pushpender%20Singh%20Shekhavat&body=Hi%20Pushpender%2C%0A%0AProject%20type%20(Website%20%2F%20React-Next.js%20%2F%20Laravel%20%2F%20API%20%26%20Payments%20%2F%20Maintenance)%3A%20%0AScope%20%26%20Goals%3A%20%0ATarget%20Timeline%3A%20"
+              >Start a Project Enquiry</a
+            >
             <a
               class="btn"
               href="https://www.linkedin.com/in/pushpendershekhavat/"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Connect on LinkedIn"
               >LinkedIn</a
             >
             <a
@@ -1029,16 +1523,59 @@
               href="https://github.com/pushpendraSS"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="View GitHub profile"
               >GitHub</a
             >
-            <a class="btn" href="tel:+919632752617">Call</a>
+            <a
+              class="btn"
+              href="https://pushpendrass.github.io/pss_portfolio/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open live portfolio link"
+              >Portfolio</a
+            >
+            <a
+              class="btn"
+              href="tel:+919632752617"
+              aria-label="Call Pushpender Singh Shekhavat"
+              >Call</a
+            >
+          </div>
+
+          <div class="contact-links-grid" aria-label="Direct contact channels">
+            <a href="mailto:pshekhavat95@gmail.com">
+              <span class="cl-key">EMAIL</span>
+              <span class="cl-val">pshekhavat95@gmail.com</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/pushpendershekhavat/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="cl-key">LINKEDIN</span>
+              <span class="cl-val">linkedin.com/in/pushpendershekhavat</span>
+            </a>
+            <a
+              href="https://github.com/pushpendraSS"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="cl-key">GITHUB</span>
+              <span class="cl-val">github.com/pushpendraSS</span>
+            </a>
+            <a
+              href="https://pushpendrass.github.io/pss_portfolio/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="cl-key">PORTFOLIO</span>
+              <span class="cl-val">pushpendrass.github.io/pss_portfolio</span>
+            </a>
           </div>
 
           <p class="contact-details">
-            <a href="mailto:pshekhavat95@gmail.com">pshekhavat95@gmail.com</a>
-            &nbsp;&middot;&nbsp;
             <a href="tel:+919632752617">+91-9632752617</a>
-            &nbsp;&middot;&nbsp; Bangalore, India
+            &nbsp;&middot;&nbsp; Bangalore, India (IST)
           </p>
         </div>
       </section>
@@ -1060,17 +1597,28 @@
 
     <script>
       function closeMenu() {
-        document.getElementsByTagName("nav")[0].classList.remove("active");
+        var nav = document.getElementsByTagName("nav")[0];
+        if (nav) nav.classList.remove("active");
+        var btn = document.getElementById("nav-menu-toggle");
+        if (btn) btn.setAttribute("aria-expanded", "false");
       }
 
       function toggleMenu() {
-        const nav = document.getElementsByTagName("nav")[0];
-        if (nav.classList.contains("active")) {
-          nav.classList.remove("active");
-        } else {
-          nav.classList.add("active");
-        }
+        var nav = document.getElementsByTagName("nav")[0];
+        var btn = document.getElementById("nav-menu-toggle");
+        if (!nav) return;
+        var isOpen = nav.classList.toggle("active");
+        if (btn) btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
       }
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          var nav = document.getElementsByTagName("nav")[0];
+          if (nav && nav.classList.contains("active")) {
+            closeMenu();
+          }
+        }
+      });
     </script>
     <script
       fetchpriority="high"

@@ -1,5 +1,5 @@
-# Build and deploy Vite TypeScript portfolio to GitHub Pages
-name: Deploy Vite Portfolio to GitHub Pages
+# Build and deploy pss-portfolio (Vite + TypeScript) to GitHub Pages
+name: Deploy pss-portfolio to GitHub Pages
 
 on:
   push:

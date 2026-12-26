@@ -10,14 +10,14 @@ Node.js, JavaScript, TypeScript, PHP, Java, HTML5, CSS3
 ## *Backend*
 ExpressJs, Laravel, CodeIgniter, WordPress, Spring Boot, Slim
 
-## *Frontend*
-React.js, Next.js, jQuery, Tailwind
+## *Frontend & Dashboards*
+React.js, Next.js, Dashboard Development, jQuery, Tailwind
 
 ## *Databases*
 MySQL, ClickHouse, Redis, MongoDB, PostgreSQL
 
-## *Architecture*
-Scalable APIs, Microservices, Caching, Async Processing
+## *Architecture & Integrations*
+REST APIs, Backend Architecture, Payment Gateways, Third-Party Integrations, Microservices, Caching, Async Processing
 
 ## *Tools & Cloud*
 AWS, GCP, Docker, Jenkins, Git, Netlify, Cloudflare

@@ -15,25 +15,58 @@ function loadAssists(callback: (assists: Assists) => any) {
   const loadingBarDOM = document.querySelector("#loading-bar-progress");
 
   const manager = new THREE.LoadingManager();
+  let settled = false;
+
+  function dismissLoader(hideBackup: boolean) {
+    if (hideBackup) {
+      const heroBackup = document.getElementById("hero-backup");
+      if (heroBackup) heroBackup.style.display = "none";
+    }
+    document.documentElement.classList.remove("is-loading");
+    window.requestAnimationFrame(() => {
+      if (loadingDOM) (loadingDOM as HTMLElement).style.opacity = "0";
+    });
+    window.setTimeout(() => {
+      if (loadingDOM) (loadingDOM as HTMLElement).style.display = "none";
+    }, 420);
+  }
+
+  function finishFallback(reason: string) {
+    if (settled) return;
+    settled = true;
+    if (loadingItemsDOM) {
+      loadingItemsDOM.textContent = reason;
+    }
+    dismissLoader(false);
+  }
+
+  // Safety timeout: never trap visitors on the boot loader if assets fail or stall
+  const safetyTimer = window.setTimeout(() => {
+    finishFallback("FALLBACK MODE // LOADING PORTFOLIO CONTENT");
+  }, 8000);
+
+  manager.onError = function () {
+    window.clearTimeout(safetyTimer);
+    finishFallback("ASSET LOAD INTERRUPTED // FALLBACK MODE");
+  };
 
   manager.onLoad = function () {
+    if (settled) return;
+    settled = true;
+    window.clearTimeout(safetyTimer);
+
     if (loadingItemsDOM) {
       loadingItemsDOM.textContent = `PS-LINUX MAINFRAME READY // LINK ESTABLISHED`;
     }
 
-    const heroBackup = document.getElementById("hero-backup");
-    if (heroBackup) heroBackup.style.display = "none";
-
     window.setTimeout(() => {
-      callback(assists as Assists);
-      document.documentElement.classList.remove("is-loading");
-      window.requestAnimationFrame(() => {
-        if (loadingDOM) (loadingDOM as HTMLElement).style.opacity = "0";
-      });
+      try {
+        callback(assists as Assists);
+        dismissLoader(true);
+      } catch {
+        dismissLoader(false);
+      }
     }, 220);
-    window.setTimeout(() => {
-      if (loadingDOM) (loadingDOM as HTMLElement).style.display = "none";
-    }, 620);
   };
 
   manager.onProgress = function (url, itemsLoaded, itemsTotal) {
