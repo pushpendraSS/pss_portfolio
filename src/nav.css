@@ -310,6 +310,23 @@ html[data-scroll="true"] #tip-scroll {
 }
 
 @media (max-width: 540px) {
+  .menu-btn {
+    padding: 10px 12px;
+  }
+  .nav-socials {
+    display: none;
+  }
+  nav .btn {
+    padding: 7px 12px;
+  }
+  .nav-left > .btn:first-child {
+    padding: 7px 14px;
+  }
+  #theme-toggle-btn {
+    padding: 6px 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
   #hud-telemetry {
     display: none;
   }

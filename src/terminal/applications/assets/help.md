@@ -11,7 +11,9 @@
 
 ## • Type *show* or *cat* on .md files
 
-## • Type *youtube* or *yt <url>* to watch video
+## • Type *browser* or *projects* to browse projects
+
+## • Type *youtube* or *yt <url>* for scrollable YouTube
 
 ## • Type *games*, *snake*, *bricks*, *pong*, *invaders*
 
@@ -21,7 +23,7 @@
 
 ## • ↑ / ↓ recall cached commands · Shift+↑ / ↓ scrolls
 
-### Tip: use PageUp/Down, Shift+Scroll, or TERM ▲/▼ buttons
+### Tip: try "projects", "youtube", "snake", or "music"
 
 
 ## All commands

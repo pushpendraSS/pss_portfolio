@@ -1240,6 +1240,49 @@ export default function GameEngine(
     keys.delete(e.code);
   });
 
+  // Touch / On-screen Mobile Arcade Gamepad support
+  window.addEventListener("crt-game-input", (ev: Event) => {
+    if (!activeGame) return;
+    const detail = (ev as CustomEvent<{ code: string; pressed: boolean }>).detail;
+    if (!detail) return;
+    const { code, pressed } = detail;
+
+    if (!pressed) {
+      keys.delete(code);
+      return;
+    }
+
+    if (code === "Escape") {
+      stop();
+      return;
+    }
+    if (code === "KeyR") {
+      start(activeGame);
+      return;
+    }
+    if (code === "KeyP") {
+      if (!gameOver) paused = !paused;
+      return;
+    }
+    if (code === "Space" && gameOver) {
+      start(activeGame);
+      return;
+    }
+    if (code === "Space" && paused) {
+      paused = false;
+      return;
+    }
+
+    keys.add(code);
+
+    if (activeGame === "snake" && !paused && !gameOver) {
+      if (code === "ArrowUp") queueSnakeDir(0, -1);
+      else if (code === "ArrowDown") queueSnakeDir(0, 1);
+      else if (code === "ArrowLeft") queueSnakeDir(-1, 0);
+      else if (code === "ArrowRight") queueSnakeDir(1, 0);
+    }
+  });
+
   // Listen to terminal game launch/stop events
   window.addEventListener("crt-game-command", (ev: Event) => {
     const detail = (ev as CustomEvent<GameCommandDetail>).detail;

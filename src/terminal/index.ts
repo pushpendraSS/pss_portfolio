@@ -246,6 +246,82 @@ export default function Terminal(screenTextEngine: {
     { passive: false }
   );
 
+  // Execute commands triggered from the Mobile Terminal Quick-Bar or action chips
+  window.addEventListener("crt-run-command", (ev: Event) => {
+    const detail = (ev as CustomEvent<{ cmd?: string }>).detail;
+    const cmd = detail?.cmd?.trim();
+    if (!cmd) return;
+
+    // Close active overlays if switching commands from quick chips
+    if (document.documentElement.dataset.gameActive === "true") {
+      window.dispatchEvent(
+        new CustomEvent("crt-game-command", { detail: { action: "stop" } })
+      );
+    }
+    if (document.documentElement.dataset.youtubeOpen === "true") {
+      window.dispatchEvent(
+        new CustomEvent("crt-browser-command", { detail: { action: "close" } })
+      );
+    }
+
+    replaceInput(cmd);
+    pushCommandHistory(cmd);
+    historyCursor = -1;
+    draftInput = "";
+
+    screenTextEngine.freezeInput();
+    bash.input(cmd);
+
+    textarea.value = "";
+    const change = stringEditDistance(oldText, textarea.value);
+    oldText = textarea.value;
+    lastSelection = 0;
+    if (change) screenTextEngine.userInput(change, textarea.selectionStart);
+    textarea.blur();
+  });
+
+  // Mobile history recall buttons (↑ / ↓) populate the mobile command bar input
+  window.addEventListener("crt-history-step", (ev: Event) => {
+    const detail = (ev as CustomEvent<{ dir: -1 | 1; targetInput?: boolean }>).detail;
+    if (!detail) return;
+    const history = getCommandHistory();
+    const mobileInput = document.getElementById(
+      "mobile-cmd-input"
+    ) as HTMLInputElement | null;
+
+    if (detail.dir === -1) {
+      if (history.length === 0) return;
+      if (historyCursor === -1) {
+        draftInput = detail.targetInput && mobileInput ? mobileInput.value : textarea.value;
+        historyCursor = history.length - 1;
+      } else if (historyCursor > 0) {
+        historyCursor -= 1;
+      }
+      const val = history[historyCursor];
+      if (detail.targetInput && mobileInput) {
+        mobileInput.value = val;
+        mobileInput.focus();
+      } else {
+        replaceInput(val);
+      }
+    } else {
+      if (historyCursor === -1) return;
+      let val = draftInput;
+      if (historyCursor < history.length - 1) {
+        historyCursor += 1;
+        val = history[historyCursor];
+      } else {
+        historyCursor = -1;
+      }
+      if (detail.targetInput && mobileInput) {
+        mobileInput.value = val;
+        mobileInput.focus();
+      } else {
+        replaceInput(val);
+      }
+    }
+  });
+
   // On-screen TERM ▲/▼ scroll HUD buttons dispatch `crt-terminal-scroll`
   window.addEventListener("crt-terminal-scroll", (ev: Event) => {
     if (isOverlayModeActive()) return;

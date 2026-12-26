@@ -36,6 +36,7 @@ export const YOUTUBE_PRESETS: YouTubePreset[] = [
 
 export type YouTubeCommandDetail =
   | { action: "play"; videoId: string; startSeconds?: number; label?: string }
+  | { action: "browse" }
   | { action: "stop" };
 
 function parseTimestamp(raw: string | null): number | undefined {
@@ -180,16 +181,11 @@ export default function youtube(
       if (hyphenId) rawTarget = hyphenId;
     }
 
-    // Bare `youtube` opens the default Lofi coding stream immediately
+    // Bare `youtube` opens the complete scrollable YouTube hub on the CRT screen
     if (!rawTarget) {
-      const def = YOUTUBE_PRESETS[0];
-      dispatchYouTubeCommand({
-        action: "play",
-        videoId: def.videoId,
-        label: def.title,
-      });
+      dispatchYouTubeCommand({ action: "browse" });
       print(
-        `\nLaunching YouTube: ${def.title}\nTip: press ESC or click EXIT to return.`
+        `\nOpening PS-TUBE scrollable YouTube hub on CRT...\nTip: scroll feed, search, or click any video (ESC to exit).`
       );
       return;
     }

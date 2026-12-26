@@ -4,7 +4,7 @@ import Screen from "./screen/";
 import Stats from "stats.js";
 import { loadAssists } from "./loader";
 import { buildSupercomputer } from "./supercomputer";
-import { createYouTubeScreen } from "./youtubeScreen";
+import { createCrtBrowser } from "./crtBrowser";
 import { Vector3 } from "three";
 import { getTheme, onThemeChange, ThemeMode } from "../theme";
 import {
@@ -74,8 +74,8 @@ export default function WebGL() {
       height: window.innerHeight,
       portraitOffset: valMap(
         window.innerHeight / document.documentElement.clientWidth,
-        [0.75, 1.75],
-        [0, 2.2]
+        [0.75, 1.85],
+        [0, 1.85]
       ),
     };
 
@@ -153,13 +153,13 @@ export default function WebGL() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputEncoding = THREE.sRGBEncoding;
 
-    let youtubeScreen: ReturnType<typeof createYouTubeScreen> | undefined;
+    let crtBrowser: ReturnType<typeof createCrtBrowser> | undefined;
 
     function updateCanvasSize(width: number, height: number) {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
-      youtubeScreen?.resize(width, height);
+      crtBrowser?.resize(width, height);
     }
 
     window.addEventListener(
@@ -171,8 +171,8 @@ export default function WebGL() {
         updateCanvasSize(sizes.width, sizes.height);
         sizes.portraitOffset = valMap(
           sizes.height / sizes.width,
-          [0.8, 1.8],
-          [0, 2.5]
+          [0.75, 1.85],
+          [0, 1.85]
         );
       },
       { passive: true }
@@ -188,8 +188,8 @@ export default function WebGL() {
     );
     scene.add(supercomputer.group);
 
-    // 3D-synced YouTube CRT Overlay (launched via `youtube` / `yt` terminal command)
-    youtubeScreen = createYouTubeScreen(sizes.width, sizes.height, () => {
+    // 3D-synced CRT Web Browser + Projects Hub + Scrollable YouTube Feed
+    crtBrowser = createCrtBrowser(sizes.width, sizes.height, () => {
       // Pause built-in synth music and close any running game so audio doesn't clash
       stopMusic();
       window.dispatchEvent(
@@ -200,11 +200,11 @@ export default function WebGL() {
       }
     });
 
-    // Stop YouTube if a CRT arcade game launches
+    // Stop CRT browser if a CRT arcade game launches
     window.addEventListener("crt-game-command", (ev: Event) => {
       const detail = (ev as CustomEvent<{ action: string }>).detail;
       if (detail?.action === "start") {
-        if (youtubeScreen?.isActive()) youtubeScreen.stop();
+        if (crtBrowser?.isActive()) crtBrowser.close();
         if (!screen.screenRenderEngine.isPoweredOn()) setMonitorPower(true);
       }
     });
@@ -249,11 +249,133 @@ export default function WebGL() {
     applySceneTheme(getTheme());
     onThemeChange(applySceneTheme);
 
-    // Sync Power + Stereo Speaker HUD controls
+    // Sync Power + Stereo Speaker + Mobile Command & Gamepad HUD controls
     const hardwareHud = document.getElementById("crt-hardware-hud");
     const termScrollHud = document.getElementById("crt-term-scroll-hud");
+    const mobileFabBar = document.getElementById("mobile-fab-bar");
+    const mobileOpenConsoleBtn = document.getElementById("mobile-open-console-btn");
+    const mobileConsoleCloseBtn = document.getElementById("mobile-console-close");
+    const mobileMusicBtn = document.getElementById("mobile-music-btn");
+    const mobileMusicIcon = document.getElementById("mobile-music-icon");
+    const mobileEqBtn = document.getElementById("mobile-eq-btn");
+    const mobilePwrBtn = document.getElementById("mobile-pwr-btn");
+    const mobileTermUpBtn = document.getElementById("mobile-term-up");
+    const mobileTermDownBtn = document.getElementById("mobile-term-down");
+    const mobileCmdDock = document.getElementById("mobile-cmd-dock");
+    const mobileCmdForm = document.getElementById("mobile-cmd-form");
+    const mobileCmdInput = document.getElementById(
+      "mobile-cmd-input"
+    ) as HTMLInputElement | null;
+    const mobileHistUp = document.getElementById("mobile-hist-up");
+    const mobileHistDown = document.getElementById("mobile-hist-down");
+    const mobileQuickBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-quick-cmd]")
+    );
+    const mobileGamepad = document.getElementById("crt-mobile-gamepad");
+    const mobileGameBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-game-key]")
+    );
     const termScrollUpBtn = document.getElementById("term-scroll-up");
     const termScrollDownBtn = document.getElementById("term-scroll-down");
+
+    function setMobileConsoleOpen(open: boolean) {
+      if (mobileCmdDock) mobileCmdDock.dataset.open = open ? "true" : "false";
+      if (mobileOpenConsoleBtn) {
+        mobileOpenConsoleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      if (open) {
+        setEqDrawerOpen(false);
+      }
+    }
+
+    mobileOpenConsoleBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = mobileCmdDock?.dataset.open === "true";
+      setMobileConsoleOpen(!isOpen);
+    });
+    mobileConsoleCloseBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMobileConsoleOpen(false);
+    });
+    mobileMusicBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
+    mobileEqBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = eqDrawer?.dataset.open === "true";
+      if (!isOpen) setMobileConsoleOpen(false);
+      setEqDrawerOpen(!isOpen);
+    });
+    mobilePwrBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMonitorPower();
+    });
+
+    // Wire Mobile Terminal Quick-Bar & History Controls
+    mobileCmdForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const val = mobileCmdInput?.value.trim() || "";
+      if (!val) return;
+      window.dispatchEvent(
+        new CustomEvent("crt-run-command", { detail: { cmd: val } })
+      );
+      if (mobileCmdInput) {
+        mobileCmdInput.value = "";
+        mobileCmdInput.blur();
+      }
+      setMobileConsoleOpen(false);
+    });
+
+    mobileHistUp?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.dispatchEvent(
+        new CustomEvent("crt-history-step", { detail: { dir: -1, targetInput: true } })
+      );
+    });
+    mobileHistDown?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.dispatchEvent(
+        new CustomEvent("crt-history-step", { detail: { dir: 1, targetInput: true } })
+      );
+    });
+
+    mobileQuickBtns.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const cmd = btn.dataset.quickCmd;
+        if (!cmd) return;
+        window.dispatchEvent(
+          new CustomEvent("crt-run-command", { detail: { cmd } })
+        );
+        setMobileConsoleOpen(false);
+      });
+    });
+
+    // Wire Mobile Touch Arcade Gamepad buttons (continuous hold for D-pad / Fire)
+    mobileGameBtns.forEach((btn) => {
+      const code = btn.dataset.gameKey;
+      if (!code) return;
+      const send = (pressed: boolean) => {
+        window.dispatchEvent(
+          new CustomEvent("crt-game-input", { detail: { code, pressed } })
+        );
+      };
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        send(true);
+      });
+      const release = (e: Event) => {
+        e.stopPropagation();
+        send(false);
+      };
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("pointercancel", release);
+      btn.addEventListener("click", (e) => e.stopPropagation());
+    });
 
     function bindHoldScroll(btn: HTMLElement | null, lines: number) {
       if (!btn) return;
@@ -282,6 +404,8 @@ export default function WebGL() {
     }
     bindHoldScroll(termScrollUpBtn, -2);
     bindHoldScroll(termScrollDownBtn, 2);
+    bindHoldScroll(mobileTermUpBtn, -2);
+    bindHoldScroll(mobileTermDownBtn, 2);
     const powerHudBtn = document.getElementById("crt-power-btn");
     const powerHudLabel = document.getElementById("crt-power-label");
     const speakerHud = document.getElementById("crt-speaker-hud");
@@ -306,6 +430,11 @@ export default function WebGL() {
     const trebleSlider = document.getElementById(
       "eq-treble-slider"
     ) as HTMLInputElement | null;
+    const eqVolSlider = document.getElementById(
+      "eq-vol-slider"
+    ) as HTMLInputElement | null;
+    const eqVolVal = document.getElementById("eq-vol-val");
+    const eqMuteBtn = document.getElementById("eq-mute-btn");
     const bassValEl = document.getElementById("eq-bass-val");
     const trebleValEl = document.getElementById("eq-treble-val");
     const bassDownBtn = document.getElementById("eq-bass-down");
@@ -324,6 +453,7 @@ export default function WebGL() {
     function setEqDrawerOpen(open: boolean) {
       if (eqDrawer) eqDrawer.dataset.open = open ? "true" : "false";
       if (spkEqBtn) spkEqBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (mobileEqBtn) mobileEqBtn.setAttribute("aria-expanded", open ? "true" : "false");
     }
 
     function syncSpeakerHud(detail: Pick<AudioChangeDetail, "volume" | "muted" | "bass" | "treble" | "musicPlaying" | "track">) {
@@ -341,6 +471,10 @@ export default function WebGL() {
       if (spkVolLabel) {
         spkVolLabel.textContent = effectivelyMuted ? "MUTE" : `${detail.volume}%`;
       }
+      if (eqVolSlider) eqVolSlider.value = String(effectivelyMuted ? 0 : detail.volume);
+      if (eqVolVal) eqVolVal.textContent = effectivelyMuted ? "MUTE" : `${detail.volume}%`;
+      if (eqMuteBtn) eqMuteBtn.textContent = effectivelyMuted ? "🔇" : "🔊";
+
       const litCount = effectivelyMuted ? 0 : Math.ceil((detail.volume / 100) * 5);
       spkBarBtns.forEach((btn, idx) => {
         btn.classList.toggle("is-lit", idx < litCount);
@@ -348,9 +482,14 @@ export default function WebGL() {
 
       const playGlyph = detail.musicPlaying ? "❚❚" : "▶";
       if (spkMusicIcon) spkMusicIcon.textContent = playGlyph;
+      if (mobileMusicIcon) mobileMusicIcon.textContent = playGlyph;
       if (musicPlayIcon) musicPlayIcon.textContent = playGlyph;
       if (spkMusicBtn) {
         spkMusicBtn.setAttribute("aria-pressed", detail.musicPlaying ? "true" : "false");
+      }
+      if (mobileMusicBtn) {
+        mobileMusicBtn.setAttribute("aria-pressed", detail.musicPlaying ? "true" : "false");
+        mobileMusicBtn.classList.toggle("is-playing", detail.musicPlaying);
       }
       if (musicToggleBtn) {
         musicToggleBtn.setAttribute("aria-pressed", detail.musicPlaying ? "true" : "false");
@@ -366,6 +505,14 @@ export default function WebGL() {
 
     syncSpeakerHud(getAudioState());
     onAudioChange((detail) => syncSpeakerHud(detail));
+
+    eqVolSlider?.addEventListener("input", () => {
+      setVolume(Number(eqVolSlider.value), false);
+    });
+    eqMuteBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMute(true);
+    });
 
     spkMusicBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -450,6 +597,10 @@ export default function WebGL() {
         powerHudBtn.dataset.power = isOn ? "on" : "off";
         powerHudBtn.setAttribute("aria-pressed", isOn ? "true" : "false");
       }
+      if (mobilePwrBtn) {
+        mobilePwrBtn.dataset.power = isOn ? "on" : "off";
+        mobilePwrBtn.setAttribute("aria-pressed", isOn ? "true" : "false");
+      }
       if (powerHudLabel) {
         powerHudLabel.textContent = isOn ? "CRT PWR: ON" : "CRT PWR: OFF";
       }
@@ -465,10 +616,10 @@ export default function WebGL() {
       syncPowerHud(on);
       if (!on) {
         stopMusic();
-        if (youtubeScreen?.isActive()) {
+        if (crtBrowser?.isActive()) {
           window.setTimeout(() => {
             if (!screen.screenRenderEngine.isPoweredOn()) {
-              youtubeScreen?.stop();
+              crtBrowser?.close();
             }
           }, 360);
         }
@@ -607,13 +758,14 @@ export default function WebGL() {
         [-2.55 - sizes.portraitOffset, -7.2 - sizes.portraitOffset]
       );
 
-      // Smooth 3D showcase orbit & tilt on scroll
+      const isPortrait = sizes.height > sizes.width;
+      // Smooth 3D showcase orbit & tilt on scroll (nudge slightly up on portrait mobile so CRT stays centered above bottom bar)
       supercomputer.group.position.x =
         controlProps.computerHorizontal * zoomFac;
       supercomputer.group.position.y = valMap(
         scroll,
         [0, 1],
-        [0, controlProps.computerHeight]
+        [isPortrait ? 0.14 : 0, controlProps.computerHeight]
       );
       supercomputer.group.rotation.y =
         controlProps.computerAngle * zoomFac +
@@ -634,11 +786,27 @@ export default function WebGL() {
       canvas.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
       if (hardwareHud) {
         hardwareHud.style.opacity = `${opacity}`;
-        hardwareHud.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
+        hardwareHud.style.pointerEvents = opacity <= 0.05 ? "none" : "";
+        if (opacity <= 0.05 && eqDrawer) {
+          setEqDrawerOpen(false);
+        }
       }
       if (termScrollHud) {
         termScrollHud.style.opacity = `${opacity}`;
         termScrollHud.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
+      }
+      if (mobileFabBar) {
+        mobileFabBar.style.opacity = `${opacity}`;
+        mobileFabBar.style.pointerEvents = opacity <= 0.05 ? "none" : "auto";
+      }
+      if (mobileCmdDock) {
+        mobileCmdDock.style.opacity = `${opacity}`;
+        if (opacity <= 0.05) {
+          mobileCmdDock.dataset.open = "false";
+        }
+      }
+      if (mobileGamepad) {
+        mobileGamepad.style.opacity = `${opacity}`;
       }
 
       const powerLevel = screen.screenRenderEngine.getPowerLevel();
@@ -650,9 +818,9 @@ export default function WebGL() {
         activity: audioState.activity,
         bassEnergy: audioState.bassEnergy,
         trebleEnergy: audioState.trebleEnergy,
-        streaming: Boolean(youtubeScreen?.isActive()),
+        streaming: Boolean(crtBrowser?.isStreamingAudio()),
       });
-      youtubeScreen?.tick(camera, supercomputer.group, opacity, powerLevel);
+      crtBrowser?.tick(camera, supercomputer.group, opacity, powerLevel);
 
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);

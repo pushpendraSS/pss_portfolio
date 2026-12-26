@@ -8,6 +8,7 @@ import pwd from "./pwd";
 import show from "./show";
 import touch from "./touch";
 import youtube from "./youtube";
+import { browserApp, projectsApp } from "./browser";
 import games, { launchGameApp } from "./games";
 import vol from "./vol";
 import { bassApp, eqApp, musicApp, trebleApp } from "./music";
@@ -126,6 +127,8 @@ export default function Applications(
     touch: touch(print, path),
     clear,
     hello: hello(print, path),
+    browser: browserApp(print, path),
+    projects: projectsApp(print, path),
     youtube: youtube(print, path),
     games: games(print, path),
     snake: launchGameApp("snake", "snake", "play CRT snake game")(print, path),
@@ -157,6 +160,9 @@ export default function Applications(
     if (appName === "cat") return apps.show.app;
     if (appName === "cls") return apps.clear.app;
     if (appName === "yt") return apps.youtube.app;
+    if (appName === "open" || appName === "browse" || appName === "web") {
+      return apps.browser.app;
+    }
     if (appName === "play") return apps.games.app;
     if (appName === "breakout" || appName === "brick") return apps.bricks.app;
     if (appName === "space" || appName === "shooter") return apps.invaders.app;

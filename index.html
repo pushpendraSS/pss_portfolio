@@ -15,7 +15,7 @@
 
     <meta
       name="viewport"
-      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0,viewport-fit=cover"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <link rel="apple-touch-icon" sizes="180x180" href="/icon/180x180.png" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -216,6 +216,109 @@
 
     <canvas class="webgl"></canvas>
 
+    <!-- Minimal Mobile Bottom Dock (single clean bar on <=860px; expands into sheets on demand) -->
+    <div id="mobile-fab-bar" role="toolbar" aria-label="Mobile quick controls">
+      <button
+        id="mobile-open-console-btn"
+        type="button"
+        class="mfab-btn mfab-primary"
+        aria-expanded="false"
+        aria-controls="mobile-cmd-dock"
+      >
+        <span>&gt;_</span>
+        <span>CONSOLE</span>
+      </button>
+      <button
+        id="mobile-music-btn"
+        type="button"
+        class="mfab-btn"
+        aria-pressed="false"
+        title="Play / Pause Music"
+      >
+        <span id="mobile-music-icon">▶</span>
+        <span>BGM</span>
+      </button>
+      <button
+        id="mobile-eq-btn"
+        type="button"
+        class="mfab-btn"
+        aria-expanded="false"
+        aria-controls="crt-eq-drawer"
+        title="Volume, Bass & Treble"
+      >
+        <span>AUDIO</span>
+      </button>
+      <button
+        id="mobile-pwr-btn"
+        type="button"
+        class="mfab-btn mfab-pwr"
+        data-power="on"
+        aria-pressed="true"
+        aria-label="Toggle CRT monitor power"
+        title="CRT Power"
+      >
+        <span class="pwr-led" aria-hidden="true"></span>
+        <span>PWR</span>
+      </button>
+    </div>
+
+    <!-- Mobile Console Slide-Up Sheet (hidden until >_ CONSOLE is tapped) -->
+    <div id="mobile-cmd-dock" data-open="false" role="region" aria-label="Mobile terminal console">
+      <div class="mobile-sheet-head">
+        <span class="mobile-sheet-title">&gt;_ PS-LINUX CONSOLE</span>
+        <div class="mobile-sheet-tools">
+          <button id="mobile-term-up" type="button" class="spk-step-btn" aria-label="Scroll terminal up" title="Scroll Up">▲</button>
+          <button id="mobile-term-down" type="button" class="spk-step-btn" aria-label="Scroll terminal down" title="Scroll Down">▼</button>
+          <button id="mobile-console-close" type="button" class="eq-mini-btn" aria-label="Close console">×</button>
+        </div>
+      </div>
+      <div class="mobile-quick-chips">
+        <button type="button" class="m-chip" data-quick-cmd="projects">PROJECTS</button>
+        <button type="button" class="m-chip" data-quick-cmd="youtube">YOUTUBE</button>
+        <button type="button" class="m-chip" data-quick-cmd="snake">SNAKE</button>
+        <button type="button" class="m-chip" data-quick-cmd="bricks">BRICKS</button>
+        <button type="button" class="m-chip" data-quick-cmd="pong">PONG</button>
+        <button type="button" class="m-chip" data-quick-cmd="invaders">INVADERS</button>
+        <button type="button" class="m-chip" data-quick-cmd="help">HELP</button>
+        <button type="button" class="m-chip" data-quick-cmd="clear">CLEAR</button>
+      </div>
+      <form id="mobile-cmd-form" class="mobile-cmd-form">
+        <span class="mobile-prompt" aria-hidden="true">$</span>
+        <input
+          id="mobile-cmd-input"
+          type="text"
+          placeholder="Type cmd (projects, youtube, snake)..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="go"
+          aria-label="Terminal command input"
+        />
+        <button id="mobile-hist-up" type="button" class="spk-step-btn" aria-label="Previous cached command" title="History Up">↑</button>
+        <button id="mobile-hist-down" type="button" class="spk-step-btn" aria-label="Next cached command" title="History Down">↓</button>
+        <button type="submit" class="mobile-run-btn">RUN</button>
+      </form>
+    </div>
+
+    <!-- On-Screen Touch Arcade Gamepad (auto-shown while a CRT game runs on mobile/touch) -->
+    <div id="crt-mobile-gamepad" role="group" aria-label="Touch arcade controls">
+      <div class="gamepad-dpad">
+        <button type="button" class="gpad-btn gpad-up" data-game-key="ArrowUp" aria-label="Up">▲</button>
+        <button type="button" class="gpad-btn gpad-left" data-game-key="ArrowLeft" aria-label="Left">◀</button>
+        <button type="button" class="gpad-btn gpad-down" data-game-key="ArrowDown" aria-label="Down">▼</button>
+        <button type="button" class="gpad-btn gpad-right" data-game-key="ArrowRight" aria-label="Right">▶</button>
+      </div>
+      <div class="gamepad-actions">
+        <button type="button" class="gpad-action-btn gpad-fire" data-game-key="Space">FIRE / GO</button>
+        <div class="gamepad-meta-row">
+          <button type="button" class="gpad-meta-btn" data-game-key="KeyP">PAUSE</button>
+          <button type="button" class="gpad-meta-btn" data-game-key="KeyR">RESET</button>
+          <button type="button" class="gpad-meta-btn gpad-exit" data-game-key="Escape">EXIT</button>
+        </div>
+      </div>
+    </div>
+
     <!-- CRT Terminal Output Scroll HUD (bottom-left, since ↑/↓ now recall command history) -->
     <div id="crt-term-scroll-hud" role="group" aria-label="Scroll CRT terminal output">
       <span class="term-scroll-tag">TERM</span>
@@ -258,6 +361,12 @@
           <button id="music-next-btn" type="button" class="spk-step-btn" aria-label="Next track" title="Next Track">›</button>
         </div>
         <div class="eq-sliders">
+          <div class="eq-row eq-vol-row">
+            <label for="eq-vol-slider" class="eq-label">VOL</label>
+            <button id="eq-mute-btn" type="button" class="spk-step-btn" aria-label="Mute or unmute speakers" title="Mute">🔊</button>
+            <input id="eq-vol-slider" class="eq-range" type="range" min="0" max="100" step="5" value="70" />
+            <span id="eq-vol-val" class="eq-val">70%</span>
+          </div>
           <div class="eq-row">
             <label for="eq-bass-slider" class="eq-label">BASS</label>
             <button id="eq-bass-down" type="button" class="spk-step-btn" aria-label="Decrease bass">−</button>
